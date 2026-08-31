@@ -1,556 +1,637 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AUDITA TRIBUTÁRIO360</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:'Inter',sans-serif;background:#F5F5F5;color:#333;overflow-x:hidden}
-        /* LOGIN */
-        .login-ov{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#111 0%,#1a1a2e 50%,#0f3460 100%);display:flex;align-items:center;justify-content:center;z-index:10000}
-        .login-ov.hd{display:none}
-        .login-box{background:#fff;border-radius:20px;padding:50px 40px;width:440px;max-width:95%;box-shadow:0 25px 60px rgba(0,0,0,.4);text-align:center}
-        .l-logo{font-size:30px;font-weight:900;color:#FF6B00;letter-spacing:-1px}
-        .l-sub{font-size:22px;font-weight:300;color:#333;margin-top:2px}
-        .l-sub b{color:#FF6B00;font-weight:800}
-        .l-tag{font-size:10px;color:#999;letter-spacing:3px;text-transform:uppercase;margin:4px 0 30px}
-        .l-field{width:100%;margin-bottom:16px;position:relative}
-        .l-field i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#ccc}
-        .l-field input{width:100%;padding:14px 14px 14px 44px;border:2px solid #e0e0e0;border-radius:12px;font-size:15px;font-family:'Inter',sans-serif;transition:.3s;background:#fafafa}
-        .l-field input:focus{outline:none;border-color:#FF6B00;background:#fff;box-shadow:0 0 0 4px rgba(255,107,0,.1)}
-        .l-btn{width:100%;padding:14px;background:linear-gradient(135deg,#FF6B00,#ff8533);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:.3s;font-family:'Inter',sans-serif;margin-top:8px}
-        .l-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(255,107,0,.4)}
-        .l-err{color:#e74c3c;font-size:13px;margin-top:10px;display:none}
-        /* SIDEBAR */
-        .sb{position:fixed;left:0;top:0;width:260px;height:100%;background:linear-gradient(180deg,#111 0%,#1a1a2e 100%);color:#fff;z-index:1000;overflow-y:auto;display:flex;flex-direction:column}
-        .sb-hd{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}
-        .sb-hd h2{font-size:18px;font-weight:900;color:#FF6B00;letter-spacing:-0.5px}
-        .sb-hd h2 i{margin-right:6px}
-        .sb-hd small{font-size:9px;color:rgba(255,255,255,.35);letter-spacing:2px;text-transform:uppercase;display:block;margin-top:3px}
-        .sb-menu{flex:1;padding:12px 0}
-        .sb-sep{padding:8px 20px;font-size:9px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:1.5px;margin-top:10px}
-        .mi{display:flex;align-items:center;padding:12px 22px;cursor:pointer;transition:.3s;border-left:3px solid transparent;font-size:13px;color:rgba(255,255,255,.55)}
-        .mi:hover,.mi.act{background:rgba(255,107,0,.1);border-left-color:#FF6B00;color:#FF6B00}
-        .mi i{width:20px;margin-right:10px;font-size:14px;text-align:center}
-        .mi .mi-badge{margin-left:auto;background:#FF6B00;color:#fff;font-size:9px;padding:2px 7px;border-radius:10px;font-weight:700}
-        .sb-ft{padding:12px 15px;border-top:1px solid rgba(255,255,255,.08);text-align:center}
-        .sb-ft .lo{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;background:rgba(255,255,255,.04);border-radius:8px;cursor:pointer;transition:.3s;color:rgba(255,255,255,.4);font-size:12px}
-        .sb-ft .lo:hover{background:rgba(231,76,60,.15);color:#e74c3c}
-        /* MAIN */
-        .mn{margin-left:260px;padding:28px;min-height:100vh}
-        .pg{display:none}.pg.act{display:block}
-        /* HEADER */
-        .pg-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
-        .pg-t{font-size:22px;font-weight:800;color:#333}
-        .pg-t i{color:#FF6B00;margin-right:8px}
-        .pg-t span{color:#FF6B00}
-        .pg-st{color:#999;font-size:12px;margin-top:2px}
-        /* BUTTONS */
-        .btn{padding:10px 18px;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.3s;display:inline-flex;align-items:center;gap:7px}
-        .btn-p{background:linear-gradient(135deg,#FF6B00,#ff8533);color:#fff}
-        .btn-p:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(255,107,0,.3)}
-        .btn-s{background:#fff;color:#333;border:2px solid #e0e0e0}
-        .btn-s:hover{border-color:#FF6B00;color:#FF6B00}
-        .btn-g{background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff}
-        .btn-g:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(39,174,96,.3)}
-        .btn-d{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff}
-        .btn-d:hover{transform:translateY(-2px)}
-        .btn-sm{padding:7px 14px;font-size:12px;border-radius:8px}
-        /* CARDS */
-        .cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px}
-        .cd{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.04);position:relative;overflow:hidden;transition:.3s}
-        .cd:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.07)}
-        .cd::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%}
-        .cd.or::before{background:#FF6B00}.cd.gr::before{background:#27ae60}.cd.rd::before{background:#e74c3c}.cd.bl::before{background:#3498db}.cd.pu::before{background:#9b59b6}.cd.yl::before{background:#f39c12}.cd.tl::before{background:#1abc9c}.cd.pk::before{background:#e91e63}
-        .cd-ic{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
-        .cd.or .cd-ic{background:rgba(255,107,0,.1);color:#FF6B00}
-        .cd.gr .cd-ic{background:rgba(39,174,96,.1);color:#27ae60}
-        .cd.rd .cd-ic{background:rgba(231,76,60,.1);color:#e74c3c}
-        .cd.bl .cd-ic{background:rgba(52,152,219,.1);color:#3498db}
-        .cd.pu .cd-ic{background:rgba(155,89,182,.1);color:#9b59b6}
-        .cd.yl .cd-ic{background:rgba(243,156,18,.1);color:#f39c12}
-        .cd.tl .cd-ic{background:rgba(26,188,156,.1);color:#1abc9c}
-        .cd.pk .cd-ic{background:rgba(233,30,99,.1);color:#e91e63}
-        .cd-v{font-size:24px;font-weight:800;color:#333}
-        .cd-l{font-size:11px;color:#999;margin-top:2px}
-        /* PANELS */
-        .pn{background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:18px}
-        .pn-t{font-size:16px;font-weight:700;color:#333;margin-bottom:16px;display:flex;align-items:center;gap:8px}
-        .pn-t i{color:#FF6B00}
-        /* FORMS */
-        .fg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-        .fg{display:flex;flex-direction:column}
-        .fg label{font-size:12px;font-weight:600;color:#555;margin-bottom:4px}
-        .fg label i{color:#FF6B00;margin-right:4px}
-        .fg input,.fg select,.fg textarea{padding:10px 12px;border:2px solid #e8e8e8;border-radius:10px;font-size:13px;font-family:'Inter',sans-serif;transition:.3s;background:#fafafa}
-        .fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:#FF6B00;background:#fff;box-shadow:0 0 0 3px rgba(255,107,0,.08)}
-        .fg textarea{resize:vertical;min-height:60px}
-        .fg.fw{grid-column:1/-1}
-        /* TABLES */
-        .tw{overflow-x:auto;border-radius:10px;border:1px solid #eee}
-        table{width:100%;border-collapse:collapse}
-        thead th{background:#f8f8f8;padding:11px 13px;text-align:left;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid #eee}
-        tbody td{padding:11px 13px;font-size:12px;border-bottom:1px solid #f0f0f0}
-        tbody tr:hover{background:#fafafa}
-        /* BADGES */
-        .bg{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600}
-        .bg-g{background:rgba(39,174,96,.1);color:#27ae60}
-        .bg-y{background:rgba(243,156,18,.1);color:#f39c12}
-        .bg-r{background:rgba(231,76,60,.1);color:#e74c3c}
-        .bg-b{background:rgba(52,152,219,.1);color:#3498db}
-        .bg-o{background:rgba(255,107,0,.1);color:#FF6B00}
-        /* UPLOAD */
-        .up-area{border:2px dashed #ddd;border-radius:14px;padding:32px;text-align:center;cursor:pointer;transition:.3s;background:#fafafa}
-        .up-area:hover{border-color:#FF6B00;background:rgba(255,107,0,.02)}
-        .up-area i{font-size:40px;color:#ddd;margin-bottom:10px}
-        .up-area:hover i{color:#FF6B00}
-        .up-area h3{font-size:14px;color:#555;margin-bottom:3px}
-        .up-area p{font-size:11px;color:#999}
-        /* MODAL */
-        .mo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9000}
-        .mo.sh{display:flex}
-        .mo-box{background:#fff;border-radius:18px;padding:28px;width:550px;max-width:95%;max-height:85vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.2)}
-        .mo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-        .mo-hd h3{font-size:17px;font-weight:700}
-        .mo-x{width:32px;height:32px;border-radius:50%;border:none;background:#f0f0f0;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.3s}
-        .mo-x:hover{background:#e74c3c;color:#fff}
-        /* STATUS */
-        .st-bar{padding:16px 20px;border-radius:12px;display:flex;align-items:center;gap:12px;margin-bottom:18px;font-weight:600;font-size:14px}
-        .st-bar.verde{background:rgba(39,174,96,.08);color:#27ae60;border:1px solid rgba(39,174,96,.15)}
-        .st-bar.amarelo{background:rgba(243,156,18,.08);color:#f39c12;border:1px solid rgba(243,156,18,.15)}
-        .st-bar.vermelho{background:rgba(231,76,60,.08);color:#e74c3c;border:1px solid rgba(231,76,60,.15)}
-        .st-bar.critico{background:rgba(111,0,0,.08);color:#8b0000;border:1px solid rgba(111,0,0,.15)}
-        .st-bar i{font-size:24px}
-        /* METODO */
-        .met{background:linear-gradient(135deg,#111,#1a1a2e);border-radius:12px;padding:18px;color:#fff;margin-top:16px}
-        .met h4{color:#FF6B00;margin-bottom:10px;font-size:12px}
-        .met-i{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px}
-        .met-i:last-child{border:none}
-        .met-i span:first-child{color:rgba(255,255,255,.45)}
-        .met-i span:last-child{color:#FF6B00;font-weight:600}
-        .cf-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:6px}
-        .cf-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#FF6B00,#ff8533);transition:width 1s}
-        /* CHARTS */
-        .ch-box{position:relative;height:260px}
-        .ch-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-        /* SCORE */
-        .score-ring{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto 8px}
-        .score-ring.high{background:conic-gradient(#27ae60 0% 90%,#eee 90% 100%);color:#27ae60}
-        .score-ring.med{background:conic-gradient(#f39c12 0% 70%,#eee 70% 100%);color:#f39c12}
-        .score-ring.low{background:conic-gradient(#e74c3c 0% 40%,#eee 40% 100%);color:#e74c3c}
-        .score-inner{width:80px;height:80px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
-        /* HIST */
-        .hi{display:flex;align-items:center;justify-content:space-between;padding:14px;background:#f9f9f9;border-radius:10px;margin-bottom:8px;border:1px solid #eee;cursor:pointer;transition:.3s}
-        .hi:hover{border-color:#FF6B00;box-shadow:0 3px 12px rgba(255,107,0,.08)}
-        /* EMPTY */
-        .empty{text-align:center;padding:45px 20px;color:#ccc}
-        .empty i{font-size:45px;margin-bottom:10px}
-        .empty h3{font-size:15px;color:#999;margin-bottom:5px}
-        .empty p{font-size:12px}
-        /* PROGRESS */
-        .prog{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-top:6px}
-        .prog-fill{height:100%;border-radius:4px;transition:width .8s}
-        .prog-fill.or{background:#FF6B00}
-        .prog-fill.gr{background:#27ae60}
-        .prog-fill.rd{background:#e74c3c}
-        .prog-fill.bl{background:#3498db}
-        /* TABS */
-        .tabs{display:flex;gap:4px;margin-bottom:18px;border-bottom:2px solid #eee;padding-bottom:0}
-        .tab{padding:10px 18px;cursor:pointer;font-size:13px;font-weight:600;color:#999;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.3s}
-        .tab:hover,.tab.act{color:#FF6B00;border-bottom-color:#FF6B00}
-        /* RESPONSIVE */
-        @media(max-width:768px){
-            .sb{width:60px}
-            .sb .mi span,.sb-hd small,.sb-ft,.sb-sep,.mi .mi-badge{display:none}
-            .sb-hd{padding:12px}
-            .sb-hd h2{font-size:14px}
-            .sb-hd h2 span{display:none}
-            .mn{margin-left:60px;padding:14px}
-            .cg{grid-template-columns:1fr 1fr}
-            .ch-2{grid-template-columns:1fr}
-            .fg-grid{grid-template-columns:1fr}
-        }
-        ::-webkit-scrollbar{width:5px}
-        ::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
-        ::-webkit-scrollbar-thumb:hover{background:#FF6B00}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAM | Pré-Diagnóstico Tributário</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#F3F5F7;color:#222;overflow-x:hidden}
+
+/* ===== LOGIN ===== */
+.login-ov{position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#0B2545 0%,#0B3D5C 55%,#123456 100%);display:flex;align-items:center;justify-content:center;z-index:10000}
+.login-ov.hd{display:none}
+.login-box{background:#fff;border-radius:20px;padding:50px 40px;width:440px;max-width:95%;box-shadow:0 25px 60px rgba(0,0,0,.4);text-align:center}
+.l-logo{font-size:30px;font-weight:900;color:#0B3D5C;letter-spacing:-1px}
+.l-logo span{color:#C9A227}
+.l-sub{font-size:20px;font-weight:300;color:#333;margin-top:2px}
+.l-sub b{color:#C9A227;font-weight:800}
+.l-tag{font-size:10px;color:#999;letter-spacing:3px;text-transform:uppercase;margin:4px 0 30px}
+.l-field{width:100%;margin-bottom:16px;position:relative}
+.l-field i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#ccc}
+.l-field input{width:100%;padding:14px 14px 14px 44px;border:2px solid #e0e0e0;border-radius:12px;font-size:15px;font-family:'Inter',sans-serif;transition:.3s;background:#fafafa}
+.l-field input:focus{outline:none;border-color:#0B3D5C;background:#fff;box-shadow:0 0 0 4px rgba(11,61,92,.1)}
+.l-btn{width:100%;padding:14px;background:linear-gradient(135deg,#0B3D5C,#123456);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:.3s;font-family:'Inter',sans-serif;margin-top:8px}
+.l-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(11,61,92,.4)}
+.l-err{color:#e74c3c;font-size:13px;margin-top:10px;display:none}
+.l-hint{font-size:10px;color:#bbb;margin-top:14px}
+
+/* ===== SIDEBAR ===== */
+.sb{position:fixed;left:0;top:0;width:260px;height:100%;background:linear-gradient(180deg,#0B2545 0%,#0B3D5C 100%);color:#fff;z-index:1000;overflow-y:auto;display:flex;flex-direction:column}
+.sb-hd{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}
+.sb-hd h2{font-size:19px;font-weight:900;color:#fff;letter-spacing:-0.5px}
+.sb-hd h2 span{color:#C9A227}
+.sb-hd small{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;display:block;margin-top:3px}
+.sb-menu{flex:1;padding:12px 0}
+.sb-sep{padding:8px 20px;font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1.5px;margin-top:10px}
+.mi{display:flex;align-items:center;padding:12px 22px;cursor:pointer;transition:.3s;border-left:3px solid transparent;font-size:13px;color:rgba(255,255,255,.6)}
+.mi:hover,.mi.act{background:rgba(201,162,39,.12);border-left-color:#C9A227;color:#C9A227}
+.mi i{width:20px;margin-right:10px;font-size:14px;text-align:center}
+.mi .mi-badge{margin-left:auto;background:#C9A227;color:#0B2545;font-size:9px;padding:2px 7px;border-radius:10px;font-weight:700}
+.sb-ft{padding:12px 15px;border-top:1px solid rgba(255,255,255,.08);text-align:center}
+.sb-ft .lo{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;background:rgba(255,255,255,.05);border-radius:8px;cursor:pointer;transition:.3s;color:rgba(255,255,255,.45);font-size:12px}
+.sb-ft .lo:hover{background:rgba(231,76,60,.15);color:#e74c3c}
+
+/* ===== MAIN ===== */
+.mn{margin-left:260px;padding:28px;min-height:100vh}
+.pg{display:none}.pg.act{display:block}
+
+/* ===== HEADER ===== */
+.pg-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.pg-t{font-size:22px;font-weight:800;color:#222}
+.pg-t i{color:#C9A227;margin-right:8px}
+.pg-t span{color:#0B3D5C}
+.pg-st{color:#999;font-size:12px;margin-top:2px}
+
+/* ===== BUTTONS ===== */
+.btn{padding:10px 18px;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:.3s;display:inline-flex;align-items:center;gap:7px}
+.btn-p{background:linear-gradient(135deg,#0B3D5C,#123456);color:#fff}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(11,61,92,.35)}
+.btn-o{background:linear-gradient(135deg,#C9A227,#e0bd4a);color:#0B2545}
+.btn-o:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(201,162,39,.4)}
+.btn-s{background:#fff;color:#333;border:2px solid #e0e0e0}
+.btn-s:hover{border-color:#0B3D5C;color:#0B3D5C}
+.btn-g{background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(39,174,96,.3)}
+.btn-d{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff}
+.btn-d:hover{transform:translateY(-2px)}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* ===== CARDS ===== */
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px}
+.cd{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.04);position:relative;overflow:hidden;transition:.3s}
+.cd:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,0,0,.07)}
+.cd::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%}
+.cd.or::before{background:#C9A227}.cd.gr::before{background:#27ae60}.cd.rd::before{background:#e74c3c}.cd.bl::before{background:#0B3D5C}.cd.pu::before{background:#9b59b6}.cd.yl::before{background:#f39c12}.cd.tl::before{background:#1abc9c}.cd.gy::before{background:#7f8c8d}
+.cd-ic{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.cd.or .cd-ic{background:rgba(201,162,39,.12);color:#C9A227}
+.cd.gr .cd-ic{background:rgba(39,174,96,.1);color:#27ae60}
+.cd.rd .cd-ic{background:rgba(231,76,60,.1);color:#e74c3c}
+.cd.bl .cd-ic{background:rgba(11,61,92,.1);color:#0B3D5C}
+.cd.pu .cd-ic{background:rgba(155,89,182,.1);color:#9b59b6}
+.cd.yl .cd-ic{background:rgba(243,156,18,.1);color:#f39c12}
+.cd.tl .cd-ic{background:rgba(26,188,156,.1);color:#1abc9c}
+.cd.gy .cd-ic{background:rgba(127,140,141,.1);color:#7f8c8d}
+.cd-v{font-size:22px;font-weight:800;color:#222}
+.cd-l{font-size:11px;color:#999;margin-top:2px}
+
+/* ===== PANELS ===== */
+.pn{background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:18px}
+.pn-t{font-size:16px;font-weight:700;color:#222;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.pn-t i{color:#C9A227}
+
+/* ===== FORMS ===== */
+.fg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.fg{display:flex;flex-direction:column}
+.fg label{font-size:12px;font-weight:600;color:#555;margin-bottom:4px}
+.fg label i{color:#C9A227;margin-right:4px}
+.fg input,.fg select,.fg textarea{padding:10px 12px;border:2px solid #e8e8e8;border-radius:10px;font-size:13px;font-family:'Inter',sans-serif;transition:.3s;background:#fafafa}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:#0B3D5C;background:#fff;box-shadow:0 0 0 3px rgba(11,61,92,.08)}
+.fg textarea{resize:vertical;min-height:60px}
+.fg.fw{grid-column:1/-1}
+.fg small{font-size:10px;color:#aaa;margin-top:3px}
+
+/* checkbox rows */
+.chk-row{display:flex;align-items:center;gap:8px;padding:8px 0}
+.chk-row input{width:16px;height:16px;accent-color:#0B3D5C}
+.chk-row label{font-size:12px;color:#555;font-weight:500}
+
+/* ===== TABLES ===== */
+.tw{overflow-x:auto;border-radius:10px;border:1px solid #eee}
+table{width:100%;border-collapse:collapse}
+thead th{background:#f8f8f8;padding:11px 13px;text-align:left;font-size:10px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid #eee}
+tbody td{padding:11px 13px;font-size:12px;border-bottom:1px solid #f0f0f0}
+tbody tr:hover{background:#fafafa}
+
+/* ===== BADGES (nível de confiança / tipo de dado) ===== */
+.bg{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.bg-confirmado{background:rgba(39,174,96,.12);color:#27ae60}
+.bg-estimativa{background:rgba(243,156,18,.12);color:#f39c12}
+.bg-indicio{background:rgba(155,89,182,.12);color:#9b59b6}
+.bg-cliente{background:rgba(11,61,92,.12);color:#0B3D5C}
+.bg-alerta{background:rgba(231,76,60,.12);color:#e74c3c}
+.bg-baixa{background:rgba(231,76,60,.1);color:#e74c3c}
+.bg-media{background:rgba(243,156,18,.1);color:#f39c12}
+.bg-alta{background:rgba(39,174,96,.1);color:#27ae60}
+
+/* ===== UPLOAD ===== */
+.up-area{border:2px dashed #ddd;border-radius:14px;padding:28px;text-align:center;cursor:pointer;transition:.3s;background:#fafafa}
+.up-area:hover{border-color:#C9A227;background:rgba(201,162,39,.03)}
+.up-area i{font-size:36px;color:#ddd;margin-bottom:8px}
+.up-area:hover i{color:#C9A227}
+.up-area h3{font-size:13px;color:#555;margin-bottom:3px}
+.up-area p{font-size:11px;color:#999}
+
+/* ===== MODAL ===== */
+.mo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9000}
+.mo.sh{display:flex}
+.mo-box{background:#fff;border-radius:18px;padding:28px;width:560px;max-width:95%;max-height:85vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.2)}
+.mo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mo-hd h3{font-size:17px;font-weight:700}
+.mo-x{width:32px;height:32px;border-radius:50%;border:none;background:#f0f0f0;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:.3s}
+.mo-x:hover{background:#e74c3c;color:#fff}
+
+/* ===== STATUS BAR ===== */
+.st-bar{padding:16px 20px;border-radius:12px;display:flex;align-items:center;gap:12px;margin-bottom:18px;font-weight:600;font-size:14px}
+.st-bar.verde{background:rgba(39,174,96,.08);color:#27ae60;border:1px solid rgba(39,174,96,.15)}
+.st-bar.amarelo{background:rgba(243,156,18,.08);color:#f39c12;border:1px solid rgba(243,156,18,.15)}
+.st-bar.vermelho{background:rgba(231,76,60,.08);color:#e74c3c;border:1px solid rgba(231,76,60,.15)}
+.st-bar.azul{background:rgba(11,61,92,.08);color:#0B3D5C;border:1px solid rgba(11,61,92,.15)}
+
+/* ===== MEMÓRIA DE CÁLCULO / RASTREABILIDADE ===== */
+.met{background:linear-gradient(135deg,#0B2545,#0B3D5C);border-radius:12px;padding:18px;color:#fff;margin-top:14px}
+.met h4{color:#C9A227;margin-bottom:10px;font-size:12px}
+.met-i{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px;gap:10px}
+.met-i:last-child{border:none}
+.met-i span:first-child{color:rgba(255,255,255,.45);flex-shrink:0}
+.met-i span:last-child{color:#C9A227;font-weight:600;text-align:right}
+.cf-bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-top:6px}
+.cf-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#C9A227,#e0bd4a);transition:width 1s}
+
+/* ===== CHARTS ===== */
+.ch-box{position:relative;height:250px}
+.ch-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+/* ===== SCORE RING ===== */
+.score-ring{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;margin:0 auto 8px}
+.score-ring.high{background:conic-gradient(#27ae60 0% var(--p,90%),#eee var(--p,90%) 100%);color:#27ae60}
+.score-ring.med{background:conic-gradient(#f39c12 0% var(--p,70%),#eee var(--p,70%) 100%);color:#f39c12}
+.score-ring.low{background:conic-gradient(#e74c3c 0% var(--p,40%),#eee var(--p,40%) 100%);color:#e74c3c}
+.score-inner{width:80px;height:80px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
+
+/* ===== HISTORY ITEM ===== */
+.hi{display:flex;align-items:center;justify-content:space-between;padding:14px;background:#f9f9f9;border-radius:10px;margin-bottom:8px;border:1px solid #eee;cursor:pointer;transition:.3s;flex-wrap:wrap;gap:8px}
+.hi:hover{border-color:#C9A227;box-shadow:0 3px 12px rgba(201,162,39,.1)}
+
+/* ===== EMPTY STATE ===== */
+.empty{text-align:center;padding:45px 20px;color:#ccc}
+.empty i{font-size:45px;margin-bottom:10px}
+.empty h3{font-size:15px;color:#999;margin-bottom:5px}
+.empty p{font-size:12px}
+
+/* ===== PROGRESS ===== */
+.prog{height:8px;background:#eee;border-radius:4px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:4px;transition:width .8s}
+.prog-fill.or{background:#C9A227}
+.prog-fill.gr{background:#27ae60}
+.prog-fill.rd{background:#e74c3c}
+.prog-fill.bl{background:#0B3D5C}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:4px;margin-bottom:18px;border-bottom:2px solid #eee;flex-wrap:wrap}
+.tab{padding:10px 18px;cursor:pointer;font-size:13px;font-weight:600;color:#999;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.3s}
+.tab:hover,.tab.act{color:#C9A227;border-bottom-color:#C9A227}
+.tab-content{display:none}
+.tab-content.act{display:block}
+
+/* ===== DISCLAIMER BOX ===== */
+.disc{background:#FFF8E6;border:1px solid #F0DFA0;border-radius:10px;padding:14px 16px;font-size:11.5px;color:#7a6420;display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.disc i{color:#C9A227;font-size:16px;margin-top:1px}
+.disc.crit{background:#FDEDEC;border-color:#F5B7B1;color:#78281F}
+.disc.crit i{color:#e74c3c}
+
+/* ===== CHECKLIST ===== */
+.chk-doc{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px dashed #eee;font-size:12.5px}
+.chk-doc input{width:16px;height:16px;accent-color:#0B3D5C}
+
+/* ===== DEMO BANNER ===== */
+.demo-banner{background:repeating-linear-gradient(45deg,#fff3cd,#fff3cd 10px,#ffe9a8 10px,#ffe9a8 20px);border:2px dashed #C9A227;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:700;color:#7a6420;text-align:center;margin-bottom:14px}
+
+/* ===== MODO REUNIÃO ===== */
+body.modo-reuniao .tech-only{display:none!important}
+body.modo-reuniao .mn{background:#fff}
+body.modo-reuniao .pn{box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.reuniao-tag{display:none;background:#0B3D5C;color:#fff;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;letter-spacing:.5px}
+body.modo-reuniao .reuniao-tag{display:inline-flex}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+    .sb{width:60px}
+    .sb .mi span,.sb-hd small,.sb-ft,.sb-sep,.mi .mi-badge{display:none}
+    .sb-hd{padding:12px}
+    .sb-hd h2{font-size:14px}
+    .sb-hd h2 span{display:none}
+    .mn{margin-left:60px;padding:14px}
+    .cg{grid-template-columns:1fr 1fr}
+    .ch-2{grid-template-columns:1fr}
+    .fg-grid{grid-template-columns:1fr}
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#C9A227}
+</style>
 </head>
 <body>
 
+<!-- ============================================================ -->
 <!-- LOGIN -->
+<!-- ============================================================ -->
 <div class="login-ov" id="loginScr">
     <div class="login-box">
-        <div class="l-logo"><i class="fas fa-landmark"></i> AUDITA</div>
-        <div class="l-sub">TRIBUTÁRIO<b>360</b></div>
-        <div class="l-tag">Auditoria & Recuperação Fiscal</div>
+        <div class="l-logo">PAM</div>
+        <div class="l-sub">Pré-Diagnóstico <b>Tributário</b></div>
+        <div class="l-tag">Pinheiro Amorim Macedo · Consultoria Tributária</div>
         <div class="l-field"><i class="fas fa-user"></i><input type="text" id="lUser" placeholder="Usuário"></div>
         <div class="l-field"><i class="fas fa-lock"></i><input type="password" id="lPass" placeholder="Senha" onkeypress="if(event.key==='Enter')login()"></div>
         <button class="l-btn" onclick="login()"><i class="fas fa-arrow-right"></i> Entrar</button>
         <div class="l-err" id="lErr"><i class="fas fa-exclamation-circle"></i> Usuário ou senha incorretos</div>
-        <div style="margin-top:22px;font-size:10px;color:#bbb;">© 2026 Audita Tributário360 · Economiza360</div>
+        <div class="l-hint">Demo: <b>consultor.pam</b> / <b>pam2026</b></div>
+        <div style="margin-top:18px;font-size:9.5px;color:#bbb;">© 2026 PAM | Pinheiro Amorim Macedo · Ferramenta de pré-análise comercial</div>
     </div>
 </div>
 
+<!-- ============================================================ -->
 <!-- SIDEBAR -->
+<!-- ============================================================ -->
 <div class="sb" id="sidebar">
     <div class="sb-hd">
-        <h2><i class="fas fa-landmark"></i> <span>AUDITA</span></h2>
-        <small>Tributário360</small>
+        <h2>PAM <span>|</span></h2>
+        <small>Pré-Diagnóstico</small>
     </div>
     <div class="sb-menu">
         <div class="sb-sep">Principal</div>
         <div class="mi act" onclick="go('dash',this)"><i class="fas fa-chart-line"></i><span>Dashboard</span></div>
-        <div class="mi" onclick="go('nova',this)"><i class="fas fa-plus-circle"></i><span>Nova Auditoria</span></div>
+        <div class="mi" onclick="go('nova',this)"><i class="fas fa-magnifying-glass"></i><span>Consultar CNPJ</span></div>
         <div class="mi" onclick="go('empresas',this)"><i class="fas fa-building"></i><span>Empresas</span></div>
-        <div class="sb-sep">Auditoria</div>
-        <div class="mi" onclick="go('recuperacao',this)"><i class="fas fa-money-bill-trend-up"></i><span>Recuperação Tributária</span></div>
-        <div class="mi" onclick="go('previdenciaria',this)"><i class="fas fa-user-shield"></i><span>Auditoria Previdenciária</span></div>
-        <div class="mi" onclick="go('tributos',this)"><i class="fas fa-receipt"></i><span>Tributos</span></div>
-        <div class="sb-sep">Resultados</div>
-        <div class="mi" onclick="go('creditos',this)"><i class="fas fa-coins"></i><span>Créditos Identificados</span></div>
-        <div class="mi" onclick="go('riscos',this)"><i class="fas fa-exclamation-triangle"></i><span>Riscos Fiscais</span></div>
+        <div class="sb-sep">Pré-Análise</div>
+        <div class="mi" onclick="go('diagnosticos',this)"><i class="fas fa-file-waveform"></i><span>Pré-Diagnósticos</span></div>
+        <div class="mi" onclick="go('oportunidades',this)"><i class="fas fa-bullseye"></i><span>Oportunidades</span></div>
+        <div class="mi" onclick="go('documentos',this)"><i class="fas fa-list-check"></i><span>Documentos p/ Auditoria</span></div>
+        <div class="sb-sep">Base Técnica</div>
+        <div class="mi" onclick="go('regras',this)"><i class="fas fa-gavel"></i><span>Motor de Regras</span></div>
+        <div class="mi" onclick="go('fontes',this)"><i class="fas fa-database"></i><span>Fontes & Log</span></div>
+        <div class="sb-sep">Saída</div>
         <div class="mi" onclick="go('relatorios',this)"><i class="fas fa-file-pdf"></i><span>Relatórios</span></div>
-        <div class="sb-sep">Sistema</div>
         <div class="mi" onclick="go('config',this)"><i class="fas fa-cog"></i><span>Configurações</span></div>
     </div>
     <div class="sb-ft">
         <div class="lo" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Sair</span></div>
-        <div style="margin-top:6px;font-size:9px;color:rgba(255,255,255,.2);">v2.0 · 2026</div>
+        <div style="margin-top:6px;font-size:9px;color:rgba(255,255,255,.25);">v1.0 MVP · 2026</div>
     </div>
 </div>
+
+<!-- ============================================================ -->
 <!-- MAIN -->
+<!-- ============================================================ -->
 <div class="mn" id="mainC">
 
-<!-- ===== DASHBOARD ===== -->
+<!-- ===================== DASHBOARD ===================== -->
 <div class="pg act" id="pg-dash">
     <div class="pg-hd">
-        <div><div class="pg-t"><i class="fas fa-chart-line"></i>Dashboard <span>Executivo</span></div><p class="pg-st">Visão geral da auditoria tributária</p></div>
-        <div style="display:flex;gap:10px;">
-            <button class="btn btn-p" onclick="go('nova',document.querySelectorAll('.mi')[1])"><i class="fas fa-plus"></i> Nova Auditoria</button>
+        <div>
+            <div class="pg-t"><i class="fas fa-chart-line"></i>Dashboard <span>Comercial</span></div>
+            <p class="pg-st">Visão geral das pré-análises realizadas pela equipe</p>
         </div>
+        <button class="btn btn-o" onclick="go('nova',document.querySelectorAll('.mi')[1])"><i class="fas fa-plus"></i> Nova Consulta</button>
     </div>
-    <div class="cg" style="grid-template-columns:repeat(5,1fr);">
-        <div class="cd or"><div class="cd-ic"><i class="fas fa-building"></i></div><div class="cd-v" id="dEmpresas">0</div><div class="cd-l">Empresas Auditadas</div></div>
-        <div class="cd bl"><div class="cd-ic"><i class="fas fa-file-invoice-dollar"></i></div><div class="cd-v" id="dTribPagos">R$ 0</div><div class="cd-l">Tributos Pagos</div></div>
-        <div class="cd gr"><div class="cd-ic"><i class="fas fa-check-double"></i></div><div class="cd-v" id="dTribCorr">R$ 0</div><div class="cd-l">Tributos Corretos</div></div>
-        <div class="cd rd"><div class="cd-ic"><i class="fas fa-coins"></i></div><div class="cd-v" id="dCreditos">R$ 0</div><div class="cd-l">Créditos Identificados</div></div>
-        <div class="cd pu"><div class="cd-ic"><i class="fas fa-piggy-bank"></i></div><div class="cd-v" id="dRecup">R$ 0</div><div class="cd-l">Recuperação Estimada</div></div>
+
+    <div class="disc">
+        <i class="fas fa-circle-info"></i>
+        <div>Este painel consolida <b>pré-diagnósticos comerciais</b>. Nenhum valor aqui representa crédito tributário confirmado.
+        Todo número classificado como <span class="bg bg-estimativa">ESTIMATIVA</span> depende de validação documental na etapa de auditoria completa.</div>
     </div>
-    <div class="cg" style="grid-template-columns:repeat(5,1fr);">
-        <div class="cd tl"><div class="cd-ic"><i class="fas fa-arrow-trend-down"></i></div><div class="cd-v" id="dEconMes">R$ 0</div><div class="cd-l">Economia Mensal</div></div>
-        <div class="cd yl"><div class="cd-ic"><i class="fas fa-calendar-check"></i></div><div class="cd-v" id="dEconAno">R$ 0</div><div class="cd-l">Economia Anual</div></div>
-        <div class="cd pk"><div class="cd-ic"><i class="fas fa-shield-halved"></i></div><div class="cd-v" id="dRisco">Baixo</div><div class="cd-l">Risco Fiscal</div></div>
-        <div class="cd or"><div class="cd-ic"><i class="fas fa-star"></i></div><div class="cd-v" id="dScoreTrib">0</div><div class="cd-l">Score Tributário</div></div>
-        <div class="cd bl"><div class="cd-ic"><i class="fas fa-user-shield"></i></div><div class="cd-v" id="dScorePrev">0</div><div class="cd-l">Score Previdenciário</div></div>
+
+    <div class="cg" style="grid-template-columns:repeat(4,1fr);">
+        <div class="cd bl"><div class="cd-ic"><i class="fas fa-building"></i></div><div class="cd-v" id="dEmpresas">0</div><div class="cd-l">CNPJs Consultados</div></div>
+        <div class="cd or"><div class="cd-ic"><i class="fas fa-file-waveform"></i></div><div class="cd-v" id="dPreDiag">0</div><div class="cd-l">Pré-Diagnósticos Gerados</div></div>
+        <div class="cd gr"><div class="cd-ic"><i class="fas fa-bullseye"></i></div><div class="cd-v" id="dOportun">0</div><div class="cd-l">Oportunidades Identificadas</div></div>
+        <div class="cd pu"><div class="cd-ic"><i class="fas fa-handshake"></i></div><div class="cd-v" id="dConvertidas">0</div><div class="cd-l">Convertidas em Auditoria</div></div>
     </div>
+
+    <div class="cg" style="grid-template-columns:repeat(3,1fr);">
+        <div class="cd yl"><div class="cd-ic"><i class="fas fa-sitemap"></i></div><div class="cd-v" id="dScoreMedio">0</div><div class="cd-l">PAM Efficiency Score Médio</div></div>
+        <div class="cd tl"><div class="cd-ic"><i class="fas fa-layer-group"></i></div><div class="cd-v" id="dPotencialFaixa">-</div><div class="cd-l">Faixa de Potencial Predominante</div></div>
+        <div class="cd gy"><div class="cd-ic"><i class="fas fa-shield-halved"></i></div><div class="cd-v" id="dConfMedia">-</div><div class="cd-l">Confiança Média das Análises</div></div>
+    </div>
+
     <div class="ch-2">
-        <div class="pn"><div class="pn-t"><i class="fas fa-chart-bar"></i> Tributos Pagos vs Corretos</div><div class="ch-box"><canvas id="chD1"></canvas></div></div>
-        <div class="pn"><div class="pn-t"><i class="fas fa-chart-pie"></i> Créditos por Tributo</div><div class="ch-box"><canvas id="chD2"></canvas></div></div>
+        <div class="pn">
+            <div class="pn-t"><i class="fas fa-chart-bar"></i> Oportunidades por Área</div>
+            <div class="ch-box"><canvas id="chD1"></canvas></div>
+        </div>
+        <div class="pn">
+            <div class="pn-t"><i class="fas fa-chart-pie"></i> Distribuição por Regime Tributário</div>
+            <div class="ch-box"><canvas id="chD2"></canvas></div>
+        </div>
     </div>
-    <div class="ch-2" style="margin-top:18px;">
-        <div class="pn"><div class="pn-t"><i class="fas fa-chart-line"></i> Evolução Anual</div><div class="ch-box"><canvas id="chD3"></canvas></div></div>
-        <div class="pn"><div class="pn-t"><i class="fas fa-chart-area"></i> Economia Projetada</div><div class="ch-box"><canvas id="chD4"></canvas></div></div>
-    </div>
+
     <div class="pn" style="margin-top:18px;">
-        <div class="pn-t"><i class="fas fa-clock-rotate-left"></i> Últimas Auditorias</div>
-        <div id="dashUlt"><div class="empty"><i class="fas fa-inbox"></i><h3>Nenhuma auditoria realizada</h3><p>Clique em "Nova Auditoria" para começar</p></div></div>
+        <div class="pn-t"><i class="fas fa-clock-rotate-left"></i> Últimas Consultas</div>
+        <div id="dashUlt"><div class="empty"><i class="fas fa-inbox"></i><h3>Nenhuma consulta realizada</h3><p>Clique em "Nova Consulta" para começar pelo CNPJ</p></div></div>
     </div>
 </div>
 
-<!-- ===== NOVA AUDITORIA ===== -->
+<!-- ===================== NOVA CONSULTA (CNPJ) ===================== -->
 <div class="pg" id="pg-nova">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-plus-circle"></i>Nova <span>Auditoria</span></div><p class="pg-st">Cadastre a empresa e importe documentos</p></div></div>
-
-    <!-- CADASTRO EMPRESA -->
+    <div class="pg-hd">
+        <div>
+            <div class="pg-t"><i class="fas fa-magnifying-glass"></i>Consultar <span>CNPJ</span></div>
+            <p class="pg-st">Busca de dados cadastrais públicos e início do pré-diagnóstico</p>
+        </div>
+    </div>
+    <div class="disc">
+        <i class="fas fa-circle-info"></i>
+        <div>
+            Esta consulta utiliza a <b>BrasilAPI</b> (<code>brasilapi.com.br/api/cnpj/v1/{cnpj}</code>), que replica dados públicos da base do
+            Cadastro Nacional da Pessoa Jurídica da Receita Federal. Não há acesso a dados fiscais sigilosos, e-CAC ou certificado digital.
+            Regime tributário só é exibido quando confirmado pela própria API (<code>opcao_pelo_simples</code> / <code>opcao_pelo_mei</code>) — nunca deduzido pelo porte.
+        </div>
+    </div>
     <div class="pn">
-        <div class="pn-t"><i class="fas fa-building"></i> Cadastro da Empresa</div>
-        <div class="fg-grid">
-            <div class="fg"><label><i class="fas fa-file-signature"></i>Razão Social</label><input type="text" id="eRazao" placeholder="Empresa Ltda"></div>
-            <div class="fg"><label><i class="fas fa-store"></i>Nome Fantasia</label><input type="text" id="eFantasia" placeholder="Minha Empresa"></div>
-            <div class="fg"><label><i class="fas fa-hashtag"></i>CNPJ</label><input type="text" id="eCnpj" placeholder="00.000.000/0000-00" oninput="mCnpj(this)"></div>
-            <div class="fg"><label><i class="fas fa-id-card"></i>Inscrição Estadual</label><input type="text" id="eIE" placeholder="000.000.000.000"></div>
-            <div class="fg"><label><i class="fas fa-id-badge"></i>Inscrição Municipal</label><input type="text" id="eIM" placeholder="000000"></div>
-            <div class="fg"><label><i class="fas fa-industry"></i>CNAE Principal</label><input type="text" id="eCnae" placeholder="0000-0/00"></div>
-            <div class="fg"><label><i class="fas fa-list-ol"></i>CNAEs Secundários</label><input type="text" id="eCnaeSec" placeholder="Separados por vírgula"></div>
-            <div class="fg"><label><i class="fas fa-map-marker-alt"></i>Estado</label>
-                <select id="eEstado">
-                    <option value="">Selecione...</option>
-                    <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option>
-                </select>
+        <div class="pn-t"><i class="fas fa-hashtag"></i> Digite o CNPJ</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+            <div class="fg" style="flex:1;min-width:240px;">
+                <label>CNPJ da empresa</label>
+                <input type="text" id="inpCnpj" placeholder="00.000.000/0001-00" oninput="mCnpj(this)" onkeypress="if(event.key==='Enter')consultarCNPJ()">
+                <small>Somente números serão considerados na consulta</small>
             </div>
-            <div class="fg"><label><i class="fas fa-city"></i>Município</label><input type="text" id="eMunicipio" placeholder="Salvador"></div>
-            <div class="fg"><label><i class="fas fa-calendar"></i>Data de Fundação</label><input type="date" id="eFundacao"></div>
-            <div class="fg"><label><i class="fas fa-file-contract"></i>Regime Tributário</label>
-                <select id="eRegime">
-                    <option value="">Selecione...</option>
-                    <option value="simples">Simples Nacional</option>
-                    <option value="presumido">Lucro Presumido</option>
-                    <option value="real">Lucro Real</option>
-                </select>
+            <button class="btn btn-p btn-sm" style="height:40px;padding:0 20px;" onclick="consultarCNPJ()" id="btnConsultar">
+                <i class="fas fa-search"></i> Analisar
+            </button>
+            <button class="btn btn-s btn-sm" style="height:40px;padding:0 16px;" onclick="carregarDemo()">
+                <i class="fas fa-flask"></i> Carregar Demo
+            </button>
+        </div>
+        <div id="loadingBox" style="display:none;margin-top:14px;">
+            <div class="disc azul-loading" style="background:#EAF2F8;border-color:#AED6F1;color:#1B4F72;">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                <div>Consultando base pública de CNPJ... isso pode levar alguns segundos.</div>
             </div>
-            <div class="fg"><label><i class="fas fa-users"></i>Qtd. Funcionários</label><input type="number" id="eFunc" placeholder="50" min="1"></div>
-            <div class="fg"><label><i class="fas fa-dollar-sign"></i>Faturamento Anual</label><input type="text" id="eFat" placeholder="R$ 5.000.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-wallet"></i>Folha de Pagamento Média</label><input type="text" id="eFolha" placeholder="R$ 200.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-user-tie"></i>Pró-Labore Médio</label><input type="text" id="eProlab" placeholder="R$ 15.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-phone"></i>Telefone</label><input type="text" id="eFone" placeholder="(71) 99999-0000"></div>
-            <div class="fg"><label><i class="fas fa-envelope"></i>E-mail</label><input type="email" id="eEmail" placeholder="contato@empresa.com"></div>
-            <div class="fg"><label><i class="fas fa-user"></i>Contato</label><input type="text" id="eContato" placeholder="Nome do responsável"></div>
+        </div>
+        <div id="errorBox" style="display:none;margin-top:14px;">
+            <div class="disc crit">
+                <i class="fas fa-triangle-exclamation"></i>
+                <div id="errorMsg">Não foi possível localizar este CNPJ na base pública consultada.</div>
+            </div>
         </div>
     </div>
 
-    <!-- UPLOAD -->
-    <div class="pn">
-        <div class="pn-t"><i class="fas fa-cloud-upload-alt"></i> Importação de Documentos</div>
-        <div class="up-area" onclick="document.getElementById('fFiles').click()">
-            <i class="fas fa-cloud-upload-alt"></i>
-            <h3>Arraste arquivos ou clique para selecionar</h3>
-            <p>PDF · Excel · CSV · TXT · XML · ZIP · OCR Automático</p>
-            <input type="file" id="fFiles" hidden multiple accept=".pdf,.xlsx,.xls,.csv,.txt,.xml,.zip,.jpg,.jpeg,.png">
-        </div>
-        <div id="filesList" style="margin-top:10px;"></div>
-        <div style="margin-top:12px;">
-            <p style="font-size:11px;color:#999;"><i class="fas fa-info-circle" style="color:#FF6B00;"></i> Documentos suportados: SPED Fiscal, SPED Contribuições, ECD, ECF, DCTF, PER/DCOMP, PGDAS, SEFIP, GFIP, eSocial, REINF, NF-e XML, NFS-e XML, CT-e XML, DARFs, GPS, Guias, Contas de Energia, Folha, Balancete, DRE, Razão, Livro Diário</p>
-        </div>
-    </div>
+    <!-- Container onde o resultado da consulta + questionário + engine serão renderizados (Blocos 3, 4 e 5) -->
+    <div id="resultadoConsulta" style="display:none;"></div>
 
-    <!-- DADOS TRIBUTÁRIOS MANUAIS -->
-    <div class="pn">
-        <div class="pn-t"><i class="fas fa-calculator"></i> Dados Tributários (Últimos 12 meses - Média Mensal)</div>
-        <div class="fg-grid">
-            <div class="fg"><label><i class="fas fa-receipt"></i>PIS Pago (mensal)</label><input type="text" id="tPis" placeholder="R$ 5.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>COFINS Pago (mensal)</label><input type="text" id="tCofins" placeholder="R$ 23.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>ICMS Pago (mensal)</label><input type="text" id="tIcms" placeholder="R$ 40.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>ICMS-ST Pago (mensal)</label><input type="text" id="tIcmsSt" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>ISS Pago (mensal)</label><input type="text" id="tIss" placeholder="R$ 8.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>IRPJ Pago (mensal)</label><input type="text" id="tIrpj" placeholder="R$ 15.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>CSLL Pago (mensal)</label><input type="text" id="tCsll" placeholder="R$ 9.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>INSS Patronal (mensal)</label><input type="text" id="tInss" placeholder="R$ 40.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>RAT (mensal)</label><input type="text" id="tRat" placeholder="R$ 4.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>FGTS (mensal)</label><input type="text" id="tFgts" placeholder="R$ 16.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-receipt"></i>Simples Nacional (se aplicável)</label><input type="text" id="tSimples" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-bolt"></i>Conta de Energia (mensal)</label><input type="text" id="tEnergia" placeholder="R$ 12.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-truck"></i>Fretes Pagos (mensal)</label><input type="text" id="tFrete" placeholder="R$ 8.000,00" oninput="mMoney(this)"></div>
-            <div class="fg"><label><i class="fas fa-boxes-stacked"></i>Insumos / Matéria-Prima (mensal)</label><input type="text" id="tInsumos" placeholder="R$ 50.000,00" oninput="mMoney(this)"></div>
-        </div>
-    </div>
-
-    <!-- BOTÃO EXECUTAR -->
-    <div style="text-align:center;margin:25px 0;">
-        <button class="btn btn-p" style="padding:15px 50px;font-size:15px;border-radius:14px;" onclick="executarAuditoria()">
-            <i class="fas fa-play-circle"></i> Executar Auditoria Completa
-        </button>
-    </div>
-
-    <!-- RESULTADO -->
-    <div id="resultado" style="display:none;">
-
-        <div id="stBar" class="st-bar vermelho"><i class="fas fa-exclamation-triangle"></i><div><strong id="stTxt">Créditos tributários significativos identificados</strong><p style="font-size:11px;opacity:.7;margin-top:2px;" id="stDesc"></p></div></div>
-
-        <!-- CARDS RESULTADO -->
-        <div class="cg" style="grid-template-columns:repeat(4,1fr);">
-            <div class="cd or"><div class="cd-ic"><i class="fas fa-file-invoice-dollar"></i></div><div class="cd-v" id="rTribPago">-</div><div class="cd-l">Tributos Pagos (mês)</div></div>
-            <div class="cd gr"><div class="cd-ic"><i class="fas fa-check-double"></i></div><div class="cd-v" id="rTribCorr">-</div><div class="cd-l">Tributos Corretos (mês)</div></div>
-            <div class="cd rd"><div class="cd-ic"><i class="fas fa-coins"></i></div><div class="cd-v" id="rCredTotal">-</div><div class="cd-l">Créditos Identificados</div></div>
-            <div class="cd pu"><div class="cd-ic"><i class="fas fa-piggy-bank"></i></div><div class="cd-v" id="rRecup60">-</div><div class="cd-l">Recuperação 60 Meses</div></div>
-        </div>
-        <div class="cg" style="grid-template-columns:repeat(4,1fr);">
-            <div class="cd tl"><div class="cd-ic"><i class="fas fa-arrow-trend-down"></i></div><div class="cd-v" id="rEconMes">-</div><div class="cd-l">Economia Mensal</div></div>
-            <div class="cd yl"><div class="cd-ic"><i class="fas fa-calendar-check"></i></div><div class="cd-v" id="rEconAno">-</div><div class="cd-l">Economia Anual</div></div>
-            <div class="cd pk"><div class="cd-ic"><i class="fas fa-shield-halved"></i></div><div class="cd-v" id="rRisco">-</div><div class="cd-l">Risco Fiscal</div></div>
-            <div class="cd bl"><div class="cd-ic"><i class="fas fa-percentage"></i></div><div class="cd-v" id="rConf">-</div><div class="cd-l">Confiança</div></div>
-        </div>
-
-        <!-- SCORES -->
-        <div class="ch-2">
-            <div class="pn" style="text-align:center;">
-                <div class="pn-t" style="justify-content:center;"><i class="fas fa-star"></i> Score Tributário</div>
-                <div class="score-ring high" id="scoreRingTrib"><div class="score-inner" id="scoreTrib">95</div></div>
-                <p style="font-size:12px;color:#999;margin-top:6px;" id="scoreTribTxt">Excelente potencial de recuperação</p>
-            </div>
-            <div class="pn" style="text-align:center;">
-                <div class="pn-t" style="justify-content:center;"><i class="fas fa-user-shield"></i> Score Previdenciário</div>
-                <div class="score-ring high" id="scoreRingPrev"><div class="score-inner" id="scorePrev">89</div></div>
-                <p style="font-size:12px;color:#999;margin-top:6px;" id="scorePrevTxt">Alto potencial previdenciário</p>
-            </div>
-        </div>
-
-        <!-- TABELA CRÉDITOS POR TRIBUTO -->
-        <div class="pn">
-            <div class="pn-t"><i class="fas fa-coins"></i> Créditos Identificados por Tributo</div>
-            <div class="tw"><table>
-                <thead><tr><th>Tributo</th><th>Pago (mês)</th><th>Correto (mês)</th><th>Diferença</th><th>Crédito Mensal</th><th>Recuperação 60m</th><th>Fundamentação</th><th>Status</th></tr></thead>
-                <tbody id="tblCred"></tbody>
-            </table></div>
-        </div>
-
-        <!-- EXCLUSÃO ICMS PIS/COFINS -->
-        <div class="pn">
-            <div class="pn-t"><i class="fas fa-gavel"></i> Exclusão ICMS da Base PIS/COFINS (Tese do Século)</div>
-            <div class="tw"><table>
-                <thead><tr><th>Item</th><th>Valor Mensal</th><th>Valor 60 Meses</th></tr></thead>
-                <tbody id="tblIcmsPisCofins"></tbody>
-            </table></div>
-        </div>
-
-        <!-- CRÉDITOS INSUMOS -->
-        <div class="pn">
-            <div class="pn-t"><i class="fas fa-boxes-stacked"></i> Créditos de Insumos Identificados</div>
-            <div class="tw"><table>
-                <thead><tr><th>Tipo</th><th>Valor Mensal</th><th>Crédito PIS</th><th>Crédito COFINS</th><th>Total Mensal</th><th>Total 60m</th></tr></thead>
-                <tbody id="tblInsumos"></tbody>
-            </table></div>
-        </div>
-
-        <!-- MEMÓRIA DE CÁLCULO -->
-        <div class="pn">
-            <div class="pn-t"><i class="fas fa-calculator"></i> Memória de Cálculo</div>
-            <div class="tw"><table>
-                <thead><tr><th>Tributo</th><th>Base de Cálculo</th><th>Alíq. Utilizada</th><th>Alíq. Correta</th><th>Valor Recolhido</th><th>Valor Correto</th><th>Diferença</th><th>Fundamentação</th></tr></thead>
-                <tbody id="tblMem"></tbody>
-            </table></div>
-            <div class="met">
-                <h4><i class="fas fa-brain"></i> Inteligência da Auditoria</h4>
-                <div class="met-i"><span>Metodologia</span><span>Reprocessamento Integral + Cruzamento SPED + Jurisprudência</span></div>
-                <div class="met-i"><span>Fonte</span><span>RFB + Legislação + STF/STJ</span></div>
-                <div class="met-i"><span>Normas</span><span id="mNormas">LC 123/2006, IN RFB 1911/2019, RE 574.706/PR</span></div>
-                <div class="met-i"><span>Período</span><span>Últimos 60 meses</span></div>
-                <div class="met-i"><span>Confiança</span><span id="mConf">97,4%</span></div>
-                <div style="margin-top:6px;"><div style="font-size:10px;color:rgba(255,255,255,.35);margin-bottom:3px;">Nível de Confiança</div><div class="cf-bar"><div class="cf-fill" id="cfBar" style="width:97.4%"></div></div></div>
-            </div>
-        </div>
-
-        <!-- CHARTS RESULTADO -->
-        <div class="ch-2">
-            <div class="pn"><div class="pn-t"><i class="fas fa-chart-bar"></i> Tributos Pagos vs Corretos</div><div class="ch-box"><canvas id="chR1"></canvas></div></div>
-            <div class="pn"><div class="pn-t"><i class="fas fa-chart-doughnut"></i> Distribuição dos Créditos</div><div class="ch-box"><canvas id="chR2"></canvas></div></div>
-        </div>
-
-        <!-- RISCOS -->
-        <div class="pn">
-            <div class="pn-t"><i class="fas fa-exclamation-triangle"></i> Riscos Fiscais Identificados</div>
-            <div id="riscosLista"></div>
-        </div>
-
-        <!-- BOTÕES -->
-        <div style="display:flex;gap:12px;justify-content:center;margin-top:22px;">
-            <button class="btn btn-p" onclick="gerarPDF()"><i class="fas fa-file-pdf"></i> Gerar Relatório PDF</button>
-            <button class="btn btn-g" onclick="salvar()"><i class="fas fa-save"></i> Salvar Auditoria</button>
-        </div>
-    </div>
 </div>
-
-<!-- ===== EMPRESAS ===== -->
+<!-- ===================== EMPRESAS ===================== -->
 <div class="pg" id="pg-empresas">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-building"></i>Empresas</div><p class="pg-st">Empresas cadastradas</p></div></div>
-    <div class="pn"><div id="listaEmpresas"><div class="empty"><i class="fas fa-building"></i><h3>Nenhuma empresa</h3><p>Execute uma auditoria para cadastrar</p></div></div></div>
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-building"></i>Empresas <span>Consultadas</span></div><p class="pg-st">Histórico de CNPJs já consultados (cache de 7 dias)</p></div>
+    </div>
+    <div class="disc"><i class="fas fa-circle-info"></i><div>Dados cadastrais têm cache local de 7 dias para evitar consultas repetidas à API pública. Use "Atualizar Dados" para forçar nova consulta.</div></div>
+    <div class="pn"><div id="listaEmpresas"><div class="empty"><i class="fas fa-building"></i><h3>Nenhuma empresa consultada</h3><p>Vá em "Consultar CNPJ" para começar</p></div></div></div>
 </div>
 
-<!-- ===== RECUPERAÇÃO ===== -->
-<div class="pg" id="pg-recuperacao">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-money-bill-trend-up"></i>Recuperação <span>Tributária</span></div><p class="pg-st">Créditos recuperáveis dos últimos 60 meses</p></div></div>
-    <div class="pn"><div id="listaRecup"><div class="empty"><i class="fas fa-coins"></i><h3>Nenhuma recuperação</h3><p>Execute uma auditoria primeiro</p></div></div></div>
+<!-- ===================== PRÉ-DIAGNÓSTICOS ===================== -->
+<div class="pg" id="pg-diagnosticos">
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-file-waveform"></i>Pré-<span>Diagnósticos</span></div><p class="pg-st">Análises comerciais geradas pela equipe</p></div>
+    </div>
+    <div class="pn"><div id="listaDiag"><div class="empty"><i class="fas fa-file-waveform"></i><h3>Nenhum pré-diagnóstico</h3><p>Execute uma análise a partir de um CNPJ</p></div></div></div>
 </div>
 
-<!-- ===== PREVIDENCIÁRIA ===== -->
-<div class="pg" id="pg-previdenciaria">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-user-shield"></i>Auditoria <span>Previdenciária</span></div><p class="pg-st">INSS, RAT, FAP, FGTS, Terceiros</p></div></div>
-    <div class="pn"><div id="listaPrev"><div class="empty"><i class="fas fa-user-shield"></i><h3>Nenhuma auditoria previdenciária</h3><p>Execute uma auditoria primeiro</p></div></div></div>
+<!-- ===================== OPORTUNIDADES ===================== -->
+<div class="pg" id="pg-oportunidades">
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-bullseye"></i>Oportunidades <span>Consolidadas</span></div><p class="pg-st">Todas as oportunidades identificadas em todos os pré-diagnósticos</p></div>
+    </div>
+    <div class="disc crit"><i class="fas fa-triangle-exclamation"></i><div>Nenhum item desta lista representa crédito tributário confirmado. Classificações <b>ESTIMATIVA</b>, <b>INDÍCIO</b> e <b>PONTO DE ATENÇÃO</b> exigem validação documental na auditoria completa.</div></div>
+    <div class="pn"><div id="listaOportun"><div class="empty"><i class="fas fa-bullseye"></i><h3>Nenhuma oportunidade ainda</h3></div></div></div>
 </div>
 
-<!-- ===== TRIBUTOS ===== -->
-<div class="pg" id="pg-tributos">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-receipt"></i>Tributos</div><p class="pg-st">Base de tributos e alíquotas</p></div></div>
+<!-- ===================== DOCUMENTOS P/ AUDITORIA ===================== -->
+<div class="pg" id="pg-documentos">
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-list-check"></i>Documentos p/ <span>Auditoria Completa</span></div><p class="pg-st">Checklist gerado a partir das oportunidades do último pré-diagnóstico</p></div>
+    </div>
+    <div class="pn"><div id="listaDocs"><div class="empty"><i class="fas fa-list-check"></i><h3>Nenhum checklist gerado</h3><p>Clique em "Converter para Auditoria Completa" dentro de um pré-diagnóstico</p></div></div></div>
+</div>
+
+<!-- ===================== MOTOR DE REGRAS ===================== -->
+<div class="pg" id="pg-regras">
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-gavel"></i>Motor de <span>Regras (TaxRule)</span></div><p class="pg-st">Base de regras tributárias com fundamento legal e vigência</p></div>
+    </div>
+    <div class="disc"><i class="fas fa-circle-info"></i><div>A IA do sistema <b>não cria regras tributárias</b>. Toda regra vem desta base, com fonte e fundamento legal explícitos. A IA pode apenas explicar a regra ao consultor/cliente.</div></div>
     <div class="pn">
-        <div class="pn-t"><i class="fas fa-table"></i> Alíquotas de Referência</div>
-        <div class="tw"><table><thead><tr><th>Tributo</th><th>Regime</th><th>Base</th><th>Alíquota</th><th>Fundamentação</th></tr></thead>
-        <tbody id="tblTrib"></tbody></table></div>
+        <div class="pn-t"><i class="fas fa-table"></i> Simples Nacional — Anexos I, III e V (LC 123/2006, redação LC 155/2016)</div>
+        <div class="tw"><table>
+            <thead><tr><th>Anexo</th><th>Faixa RBT12</th><th>Alíq. Nominal</th><th>Parcela a Deduzir</th><th>Fundamento</th><th>Confiança</th></tr></thead>
+            <tbody id="tblRegrasSimples"></tbody>
+        </table></div>
+    </div>
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-table"></i> Outras Regras de Referência</div>
+        <div class="tw"><table>
+            <thead><tr><th>Tributo</th><th>Situação</th><th>Regra</th><th>Fundamento</th><th>Confiança</th></tr></thead>
+            <tbody id="tblRegrasOutras"></tbody>
+        </table></div>
     </div>
 </div>
 
-<!-- ===== CRÉDITOS ===== -->
-<div class="pg" id="pg-creditos">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-coins"></i>Créditos <span>Identificados</span></div><p class="pg-st">Todos os créditos encontrados</p></div></div>
-    <div class="pn"><div id="listaCred"><div class="empty"><i class="fas fa-coins"></i><h3>Nenhum crédito</h3><p>Execute uma auditoria</p></div></div></div>
+<!-- ===================== FONTES & LOG ===================== -->
+<div class="pg" id="pg-fontes">
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-database"></i>Fontes & <span>Log de Consultas</span></div><p class="pg-st">Rastreabilidade de cada dado obtido automaticamente</p></div>
+    </div>
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-plug"></i> Fontes Integradas</div>
+        <div class="tw"><table>
+            <thead><tr><th>Fonte</th><th>Dado Obtido</th><th>Método</th><th>URL</th><th>Limitação</th></tr></thead>
+            <tbody>
+                <tr><td><strong>BrasilAPI</strong></td><td>Dados cadastrais (Receita Federal)</td><td>API pública REST</td><td style="font-size:10px;">brasilapi.com.br/api/cnpj/v1/{cnpj}</td><td>Não retorna faturamento real nem regime de Lucro Presumido/Real</td></tr>
+                <tr><td><strong>Cadastro CNAE (IBGE/CONCLA)</strong></td><td>Classificação de setor</td><td>Mapeamento local por divisão CNAE</td><td style="font-size:10px;">concla.ibge.gov.br</td><td>Classificação indicativa, não substitui análise documental</td></tr>
+                <tr><td><strong>Consultor (entrada manual)</strong></td><td>Faturamento, tributos pagos, operação</td><td>Questionário rápido</td><td>-</td><td>Depende da precisão informada pelo cliente na reunião</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-clock-rotate-left"></i> Log de Consultas por CNPJ</div>
+        <div class="tw"><table>
+            <thead><tr><th>CNPJ</th><th>Fonte</th><th>Data da Consulta</th><th>Status</th></tr></thead>
+            <tbody id="tblLogFontes"></tbody>
+        </table></div>
+    </div>
 </div>
 
-<!-- ===== RISCOS ===== -->
-<div class="pg" id="pg-riscos">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-exclamation-triangle"></i>Riscos <span>Fiscais</span></div><p class="pg-st">Análise de riscos e conformidade</p></div></div>
-    <div class="pn"><div id="listaRiscos"><div class="empty"><i class="fas fa-shield-halved"></i><h3>Nenhum risco identificado</h3><p>Execute uma auditoria</p></div></div></div>
-</div>
-
-<!-- ===== RELATÓRIOS ===== -->
+<!-- ===================== RELATÓRIOS ===================== -->
 <div class="pg" id="pg-relatorios">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-file-pdf"></i>Relatórios</div><p class="pg-st">Gere relatórios executivos profissionais</p></div></div>
-    <div class="pn"><div id="listaRelat"><div class="empty"><i class="fas fa-file-circle-xmark"></i><h3>Nenhum relatório</h3><p>Execute e salve uma auditoria primeiro</p></div></div></div>
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-file-pdf"></i>Relatórios <span>Comerciais</span></div><p class="pg-st">PDF de pré-diagnóstico para apresentação ao cliente</p></div>
+    </div>
+    <div class="pn"><div id="listaRelat"><div class="empty"><i class="fas fa-file-circle-xmark"></i><h3>Nenhum relatório</h3><p>Execute e salve um pré-diagnóstico primeiro</p></div></div></div>
 </div>
 
-<!-- ===== CONFIGURAÇÕES ===== -->
+<!-- ===================== CONFIGURAÇÕES ===================== -->
 <div class="pg" id="pg-config">
-    <div class="pg-hd"><div><div class="pg-t"><i class="fas fa-cog"></i>Configurações</div><p class="pg-st">Preferências do sistema</p></div></div>
-    <div class="pn">
-        <div class="pn-t"><i class="fas fa-user-shield"></i> Dados do Usuário</div>
-        <div class="fg-grid">
-            <div class="fg"><label>Nome</label><input type="text" value="Gerência 360"></div>
-            <div class="fg"><label>E-mail</label><input type="email" value="gerencia@economiza360.com.br"></div>
-            <div class="fg"><label>Nova Senha</label><input type="password" placeholder="••••••••"></div>
-            <div class="fg"><label>Confirmar</label><input type="password" placeholder="••••••••"></div>
-        </div>
-        <div style="margin-top:15px;"><button class="btn btn-p"><i class="fas fa-save"></i> Salvar</button></div>
+    <div class="pg-hd">
+        <div><div class="pg-t"><i class="fas fa-cog"></i>Configurações</div><p class="pg-st">Preferências e faixas de potencial</p></div>
     </div>
     <div class="pn">
-        <div class="pn-t"><i class="fas fa-database"></i> Banco de Dados</div>
-        <p style="font-size:12px;color:#999;margin-bottom:10px;">Gerencie os dados armazenados</p>
-        <div style="display:flex;gap:10px;">
-            <button class="btn btn-s" onclick="exportar()"><i class="fas fa-download"></i> Exportar</button>
-            <button class="btn btn-d" onclick="if(confirm('Apagar todos os dados?')){localStorage.clear();location.reload();}"><i class="fas fa-trash"></i> Limpar</button>
+        <div class="pn-t"><i class="fas fa-layer-group"></i> Faixas de Potencial (configuráveis)</div>
+        <div class="fg-grid">
+            <div class="fg"><label>Baixo — até (R$)</label><input type="text" id="cfgBaixo" value="R$ 20.000,00" oninput="mMoney(this)"></div>
+            <div class="fg"><label>Médio — até (R$)</label><input type="text" id="cfgMedio" value="R$ 100.000,00" oninput="mMoney(this)"></div>
+            <div class="fg"><label>Alto — a partir de (R$)</label><input type="text" id="cfgAlto" value="R$ 100.000,00" oninput="mMoney(this)" disabled></div>
         </div>
+        <div style="margin-top:14px;"><button class="btn btn-p" onclick="salvarFaixas()"><i class="fas fa-save"></i> Salvar Faixas</button></div>
+    </div>
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-database"></i> Banco de Dados Local</div>
+        <p style="font-size:12px;color:#999;margin-bottom:10px;">Todos os dados ficam salvos no navegador (localStorage). Em produção, isso seria substituído por PostgreSQL + Prisma conforme arquitetura documentada.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-s" onclick="exportarDados()"><i class="fas fa-download"></i> Exportar JSON</button>
+            <button class="btn btn-d" onclick="if(confirm('Apagar todos os dados locais?')){localStorage.clear();location.reload();}"><i class="fas fa-trash"></i> Limpar Tudo</button>
+        </div>
+    </div>
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-triangle-exclamation"></i> Limitações Conhecidas (MVP)</div>
+        <ul style="font-size:12px;color:#666;line-height:1.8;padding-left:18px;">
+            <li>Não há acesso a e-CAC, certificado digital ou dados fiscais sigilosos — por desenho, não por limitação técnica a ser "contornada".</li>
+            <li>Faturamento real e regime de Lucro Presumido/Real não são confirmáveis via CNPJ público — sempre dependem de entrada manual do consultor.</li>
+            <li>Cálculo do Simples Nacional é uma estimativa (precisão MÉDIA) até confirmação via PGDAS-D.</li>
+            <li>Classificação monofásico/ICMS-ST/retenções são indícios por setor (CNAE), não análise de NCM/CFOP real sem os documentos.</li>
+        </ul>
     </div>
 </div>
 
 </div><!-- fim mn -->
 <script>
-// ========== BASE TRIBUTÁRIA ==========
-const TRIB_BASE = {
-    pis: {cumulativo:{aliq:0.65,base:'Receita Bruta',fund:'Lei 9.718/98'},naoCumulativo:{aliq:1.65,base:'Receita Bruta - Créditos',fund:'Lei 10.637/02'}},
-    cofins: {cumulativo:{aliq:3.0,base:'Receita Bruta',fund:'Lei 9.718/98'},naoCumulativo:{aliq:7.6,base:'Receita Bruta - Créditos',fund:'Lei 10.833/03'}},
-    icms: {aliqMedia:18,base:'Operações de Circulação',fund:'LC 87/96'},
-    iss: {min:2,max:5,base:'Receita de Serviços',fund:'LC 116/03'},
-    irpj: {presumido:{servicos:32,comercio:8,aliq:15,adicional:10,limiteAdicional:20000},real:{aliq:15,adicional:10},fund:'RIR/2018 - Decreto 9.580'},
-    csll: {presumido:{servicos:32,comercio:12,aliq:9},real:{aliq:9},fund:'Lei 7.689/88'},
-    inss: {patronal:20,rat:{min:1,med:2,max:3},terceiros:5.8,fund:'Lei 8.212/91'},
-    fgts: {aliq:8,fund:'Lei 8.036/90'},
-    simples: {
-        anexoI:[{ate:180000,aliq:4},{ate:360000,aliq:7.3},{ate:720000,aliq:9.5},{ate:1800000,aliq:10.7},{ate:3600000,aliq:14.3},{ate:4800000,aliq:19}],
-        anexoIII:[{ate:180000,aliq:6},{ate:360000,aliq:11.2},{ate:720000,aliq:13.5},{ate:1800000,aliq:16},{ate:3600000,aliq:21},{ate:4800000,aliq:33}],
-        anexoV:[{ate:180000,aliq:15.5},{ate:360000,aliq:18},{ate:720000,aliq:19.5},{ate:1800000,aliq:20.5},{ate:3600000,aliq:23},{ate:4800000,aliq:30.5}]
+/* ================================================================
+   CONSTANTES / BASE DE REGRAS (TaxRule) — Simples Nacional
+   Fonte: LC 123/2006, Art. 18, Anexos I, III e V (redação LC 155/2016)
+   ================================================================ */
+const SIMPLES_ANEXOS = {
+    I: {
+        nome:'Anexo I — Comércio',
+        faixas:[
+            {ate:180000,aliq:4.0,deduz:0},
+            {ate:360000,aliq:7.3,deduz:5940},
+            {ate:720000,aliq:9.5,deduz:13860},
+            {ate:1800000,aliq:10.7,deduz:22500},
+            {ate:3600000,aliq:14.3,deduz:87300},
+            {ate:4800000,aliq:19.0,deduz:378000}
+        ]
+    },
+    III: {
+        nome:'Anexo III — Serviços (Fator R ≥ 28%)',
+        faixas:[
+            {ate:180000,aliq:6.0,deduz:0},
+            {ate:360000,aliq:11.2,deduz:9360},
+            {ate:720000,aliq:13.5,deduz:17640},
+            {ate:1800000,aliq:16.0,deduz:35640},
+            {ate:3600000,aliq:21.0,deduz:125640},
+            {ate:4800000,aliq:33.0,deduz:648000}
+        ]
+    },
+    V: {
+        nome:'Anexo V — Serviços (Fator R < 28%)',
+        faixas:[
+            {ate:180000,aliq:15.5,deduz:0},
+            {ate:360000,aliq:18.0,deduz:4500},
+            {ate:720000,aliq:19.5,deduz:9900},
+            {ate:1800000,aliq:20.5,deduz:17100},
+            {ate:3600000,aliq:23.0,deduz:62100},
+            {ate:4800000,aliq:30.5,deduz:540000}
+        ]
     }
 };
+const FUNDAMENTO_SIMPLES = 'LC 123/2006, Art. 18, Anexos I/III/V (redação LC 155/2016)';
 
-const RISCOS_BASE = [
-    {titulo:'Exclusão ICMS da base PIS/COFINS',desc:'RE 574.706/PR - Tese do Século. ICMS não compõe base de cálculo.',nivel:'alto',tipo:'oportunidade'},
-    {titulo:'Créditos de insumos não aproveitados',desc:'Energia, frete, embalagens podem gerar créditos de PIS/COFINS.',nivel:'alto',tipo:'oportunidade'},
-    {titulo:'RAT/FAP incorreto',desc:'Classificação incorreta pode gerar pagamento a maior de INSS.',nivel:'medio',tipo:'risco'},
-    {titulo:'Verbas indenizatórias tributadas',desc:'Algumas verbas não devem integrar a base do INSS patronal.',nivel:'alto',tipo:'oportunidade'},
-    {titulo:'Divergência SPED x DCTF',desc:'Cruzamento pode revelar inconsistências nas declarações.',nivel:'medio',tipo:'risco'},
-    {titulo:'Fator R do Simples Nacional',desc:'Empresas podem migrar de Anexo V para III com planejamento.',nivel:'medio',tipo:'oportunidade'},
-    {titulo:'Retenções não compensadas',desc:'IRRF, CSRF, INSS retidos podem ser compensados.',nivel:'alto',tipo:'oportunidade'},
-    {titulo:'ICMS-ST sem ressarcimento',desc:'Diferença de base presumida vs real pode gerar ressarcimento.',nivel:'medio',tipo:'oportunidade'}
+/* Classificação de setor por divisão CNAE (2 primeiros dígitos) — indicativo */
+const CNAE_SETORES = [
+    {faixa:[1,3],setor:'Agropecuária'},
+    {faixa:[5,9],setor:'Indústria Extrativa'},
+    {faixa:[10,33],setor:'Indústria de Transformação'},
+    {faixa:[35,35],setor:'Energia'},
+    {faixa:[36,39],setor:'Água / Saneamento'},
+    {faixa:[41,43],setor:'Construção Civil'},
+    {faixa:[45,47],setor:'Comércio'},
+    {faixa:[49,53],setor:'Transporte / Logística'},
+    {faixa:[55,56],setor:'Alojamento / Alimentação'},
+    {faixa:[58,63],setor:'Informação / Tecnologia'},
+    {faixa:[64,66],setor:'Financeiro'},
+    {faixa:[68,68],setor:'Imobiliário'},
+    {faixa:[69,75],setor:'Serviços Profissionais / Técnicos'},
+    {faixa:[77,82],setor:'Serviços Administrativos'},
+    {faixa:[85,85],setor:'Educação'},
+    {faixa:[86,88],setor:'Saúde'},
+    {faixa:[90,93],setor:'Cultura / Esporte / Lazer'},
+    {faixa:[94,96],setor:'Outros Serviços'}
 ];
 
-let auditorias = JSON.parse(localStorage.getItem('aud_trib')||'[]');
-let charts = {};
+/* Divisões/prefixos CNAE com possível incidência monofásica (indicativo) */
+const CNAE_MONOFASICO_PREFIXOS = ['19','11','12','21','2063','29','4530','4541','2211'];
 
-// ========== LOGIN ==========
+function classificarSetor(cnaeCode){
+    if(!cnaeCode) return 'Não identificado';
+    const div = parseInt(String(cnaeCode).replace(/\D/g,'').substring(0,2));
+    const m = CNAE_SETORES.find(s=>div>=s.faixa[0]&&div<=s.faixa[1]);
+    return m ? m.setor : 'Não classificado';
+}
+function checarMonofasico(cnaeCode){
+    if(!cnaeCode) return false;
+    const num = String(cnaeCode).replace(/\D/g,'');
+    return CNAE_MONOFASICO_PREFIXOS.some(p=>num.startsWith(p));
+}
+
+/* ================================================================
+   ESTADO GLOBAL
+   ================================================================ */
+let empresasDB   = JSON.parse(localStorage.getItem('pam_empresas')||'[]');
+let diagnosticos = JSON.parse(localStorage.getItem('pam_diagnosticos')||'[]');
+let logFontes    = JSON.parse(localStorage.getItem('pam_logfontes')||'[]');
+let faixasConfig = JSON.parse(localStorage.getItem('pam_faixas')||'{"baixo":20000,"medio":100000}');
+let charts = {};
+window.curEmpresa = null;
+window.curDiag = null;
+
+/* ================================================================
+   UTILITÁRIOS
+   ================================================================ */
+function mMoney(el){let v=el.value.replace(/\D/g,'');v=(parseInt(v||0)/100).toFixed(2);v=v.replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');el.value='R$ '+v;}
+function mCnpj(el){let v=el.value.replace(/\D/g,'');if(v.length>14)v=v.substring(0,14);v=v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');el.value=v;}
+function pMoney(s){if(!s)return 0;return parseFloat(String(s).replace(/[^\d,]/g,'').replace(',','.'))||0;}
+function fM(v){v=v||0;return'R$ '+v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function fMk(v){v=v||0;if(v>=1000000)return'R$ '+(v/1000000).toFixed(2)+'M';if(v>=1000)return'R$ '+(v/1000).toFixed(1)+'k';return fM(v);}
+function hoje(){return new Date().toLocaleDateString('pt-BR');}
+function agora(){return new Date().toISOString();}
+
+/* Validação real de CNPJ (dígito verificador) */
+function validarCNPJ(cnpjStr){
+    const c = String(cnpjStr).replace(/\D/g,'');
+    if(c.length!==14) return false;
+    if(/^(\d)\1{13}$/.test(c)) return false;
+    let t=c.length-2,d=c.substring(t),d1=parseInt(d.charAt(0)),d2=parseInt(d.charAt(1)),calc=c.substring(0,t);
+    let m=t-7,soma=0;
+    for(let i=t;i>=1;i--){soma+=calc.charAt(t-i)*m;m--;if(m<2)m=9;}
+    let r=soma%11;r=r<2?0:11-r;
+    if(r!==d1) return false;
+    t+=1;calc=c.substring(0,t);soma=0;m=t-7;
+    for(let i=t;i>=1;i--){soma+=calc.charAt(t-i)*m;m--;if(m<2)m=9;}
+    r=soma%11;r=r<2?0:11-r;
+    return r===d2;
+}
+
+/* ================================================================
+   LOGIN / LOGOUT
+   ================================================================ */
 function login(){
     const u=document.getElementById('lUser').value.trim();
     const p=document.getElementById('lPass').value.trim();
-    if(u==='gerencia360'&&p==='economiza360'){
+    if(u==='consultor.pam'&&p==='pam2026'){
         document.getElementById('loginScr').classList.add('hd');
         initDash();
     } else {
@@ -564,404 +645,1105 @@ function logout(){
     document.getElementById('lPass').value='';
 }
 
-// ========== NAVEGAÇÃO ==========
+/* ================================================================
+   NAVEGAÇÃO
+   ================================================================ */
 function go(id,el){
     document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));
     document.getElementById('pg-'+id).classList.add('act');
     document.querySelectorAll('.mi').forEach(m=>m.classList.remove('act'));
     if(el)el.classList.add('act');
     if(id==='empresas')renderEmpresas();
-    if(id==='relatorios')renderRelat();
-    if(id==='tributos')renderTributos();
-    if(id==='creditos')renderCreditos();
-    if(id==='riscos')renderRiscosPage();
-    if(id==='recuperacao')renderRecup();
-    if(id==='previdenciaria')renderPrev();
+    if(id==='diagnosticos')renderDiagnosticos();
+    if(id==='oportunidades')renderOportunidades();
+    if(id==='documentos')renderDocumentosPage();
+    if(id==='regras')renderRegras();
+    if(id==='fontes')renderFontes();
+    if(id==='relatorios')renderRelatorios();
+    if(id==='dash')initDash();
 }
 
-// ========== MÁSCARAS ==========
-function mMoney(el){let v=el.value.replace(/\D/g,'');v=(parseInt(v||0)/100).toFixed(2);v=v.replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');el.value='R$ '+v;}
-function mCnpj(el){let v=el.value.replace(/\D/g,'');if(v.length>14)v=v.substring(0,14);v=v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');el.value=v;}
-function pMoney(s){if(!s)return 0;return parseFloat(s.replace(/[^\d,]/g,'').replace(',','.'))||0;}
-function fM(v){return'R$ '+v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
-function fMk(v){if(v>=1000000)return'R$ '+(v/1000000).toFixed(1)+'M';if(v>=1000)return'R$ '+(v/1000).toFixed(0)+'k';return fM(v);}
+/* ================================================================
+   CONSULTA DE CNPJ — BrasilAPI (fonte pública real)
+   Endpoint: https://brasilapi.com.br/api/cnpj/v1/{cnpj}
+   ================================================================ */
+async function consultarCNPJ(){
+    const raw = document.getElementById('inpCnpj').value.replace(/\D/g,'');
+    const errorBox = document.getElementById('errorBox');
+    const loadingBox = document.getElementById('loadingBox');
+    const resultBox = document.getElementById('resultadoConsulta');
+    errorBox.style.display='none';
+    resultBox.style.display='none';
+    resultBox.innerHTML='';
 
-// ========== FILE UPLOAD ==========
-document.addEventListener('DOMContentLoaded',()=>{
-    const fi=document.getElementById('fFiles');
-    if(fi)fi.addEventListener('change',function(){
-        const fl=document.getElementById('filesList');fl.innerHTML='';
-        [...this.files].forEach(f=>{
-            const ext=f.name.split('.').pop().toUpperCase();
-            let tipo='Documento';
-            if(['XML'].includes(ext))tipo='NF-e/CT-e XML';
-            else if(['PDF'].includes(ext))tipo='SPED/DCTF/DARF';
-            else if(['XLSX','XLS','CSV'].includes(ext))tipo='Planilha Fiscal';
-            else if(['TXT'].includes(ext))tipo='SPED/SEFIP';
-            else if(['ZIP'].includes(ext))tipo='Pacote Fiscal';
-            fl.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;padding:7px 11px;background:#f0f0f0;border-radius:8px;margin-bottom:5px;font-size:12px;">
-                <i class="fas fa-file" style="color:#FF6B00;"></i>${f.name}
-                <span style="color:#999;margin-left:auto;font-size:10px;">${(f.size/1024).toFixed(0)}KB · ${tipo}</span>
-                <span class="bg bg-g" style="font-size:9px;">OCR Pronto</span></div>`;
-        });
-    });
-});
-
-// ========== MOTOR DE AUDITORIA ==========
-function executarAuditoria(){
-    const razao=document.getElementById('eRazao').value.trim();
-    const fantasia=document.getElementById('eFantasia').value.trim();
-    const cnpj=document.getElementById('eCnpj').value.trim();
-    const regime=document.getElementById('eRegime').value;
-    const fat=pMoney(document.getElementById('eFat').value);
-    const folha=pMoney(document.getElementById('eFolha').value);
-    const func=parseInt(document.getElementById('eFunc').value)||0;
-
-    if(!razao||!regime||!fat){alert('Preencha Razão Social, Regime Tributário e Faturamento!');return;}
-
-    const fatMes=fat/12;
-    const pis=pMoney(document.getElementById('tPis').value)||fatMes*0.012;
-    const cofins=pMoney(document.getElementById('tCofins').value)||fatMes*0.055;
-    const icms=pMoney(document.getElementById('tIcms').value)||fatMes*0.09;
-    const icmsSt=pMoney(document.getElementById('tIcmsSt').value)||0;
-    const iss=pMoney(document.getElementById('tIss').value)||fatMes*0.02;
-    const irpj=pMoney(document.getElementById('tIrpj').value)||fatMes*0.024;
-    const csll=pMoney(document.getElementById('tCsll').value)||fatMes*0.0108;
-    const inss=pMoney(document.getElementById('tInss').value)||folha*0.20||fatMes*0.06;
-    const rat=pMoney(document.getElementById('tRat').value)||folha*0.02||fatMes*0.006;
-    const fgts=pMoney(document.getElementById('tFgts').value)||folha*0.08||fatMes*0.025;
-    const simples=pMoney(document.getElementById('tSimples').value)||0;
-    const energia=pMoney(document.getElementById('tEnergia').value)||fatMes*0.025;
-    const frete=pMoney(document.getElementById('tFrete').value)||fatMes*0.02;
-    const insumos=pMoney(document.getElementById('tInsumos').value)||fatMes*0.12;
-
-    const totalPago=pis+cofins+icms+icmsSt+iss+irpj+csll+inss+rat+fgts+simples;
-
-    // ===== CÁLCULOS DE CRÉDITOS =====
-    let creditos=[];
-    let totalCredMes=0;
-
-    // 1. Exclusão ICMS base PIS/COFINS (Tese do Século)
-    if(regime!=='simples'){
-        const icmsNaBase=icms;
-        const credPisIcms=icmsNaBase*0.0165;
-        const credCofinsIcms=icmsNaBase*0.076;
-        const credIcmsPisCofins=credPisIcms+credCofinsIcms;
-        creditos.push({tributo:'PIS/COFINS (Excl. ICMS)',pago:pis+cofins,correto:(pis+cofins)-credIcmsPisCofins,dif:credIcmsPisCofins,mensal:credIcmsPisCofins,r60:credIcmsPisCofins*60,fund:'RE 574.706/PR - STF',status:'alto'});
-        totalCredMes+=credIcmsPisCofins;
+    if(raw.length!==14){
+        document.getElementById('errorMsg').textContent='CNPJ inválido. Digite os 14 números do CNPJ.';
+        errorBox.style.display='block';
+        return;
+    }
+    if(!validarCNPJ(raw)){
+        document.getElementById('errorMsg').textContent='CNPJ com dígito verificador inválido. Confira o número digitado.';
+        errorBox.style.display='block';
+        return;
     }
 
-    // 2. PIS não cumulativo
-    if(regime==='real'){
-        const credPisInsumo=(insumos+energia+frete)*0.0165;
-        const pisCorreto=Math.max(0,pis-credPisInsumo);
-        const difPis=pis-pisCorreto;
-        if(difPis>0){creditos.push({tributo:'PIS (Créditos Insumos)',pago:pis,correto:pisCorreto,dif:difPis,mensal:difPis,r60:difPis*60,fund:'Lei 10.637/02 Art.3º',status:'alto'});totalCredMes+=difPis;}
+    // Cache local — 7 dias
+    const cacheKey = 'pam_cache_'+raw;
+    const cached = JSON.parse(localStorage.getItem(cacheKey)||'null');
+    if(cached && (Date.now()-cached.ts) < 7*24*60*60*1000){
+        registrarLogFonte(raw,'BrasilAPI (cache local)','CONFIRMADO (cache)');
+        renderDadosCadastrais(cached.data, raw, true);
+        return;
     }
 
-    // 3. COFINS não cumulativo
-    if(regime==='real'){
-        const credCofInsumo=(insumos+energia+frete)*0.076;
-        const cofCorreto=Math.max(0,cofins-credCofInsumo);
-        const difCof=cofins-cofCorreto;
-        if(difCof>0){creditos.push({tributo:'COFINS (Créditos Insumos)',pago:cofins,correto:cofCorreto,dif:difCof,mensal:difCof,r60:difCof*60,fund:'Lei 10.833/03 Art.3º',status:'alto'});totalCredMes+=difCof;}
-    }
+    loadingBox.style.display='block';
+    document.getElementById('btnConsultar').disabled=true;
 
-    // 4. INSS - Verbas Indenizatórias
-    const verbasInden=inss*0.12;
-    if(verbasInden>100){
-        creditos.push({tributo:'INSS (Verbas Indenizatórias)',pago:inss,correto:inss-verbasInden,dif:verbasInden,mensal:verbasInden,r60:verbasInden*60,fund:'Art.28 §9º Lei 8.212/91',status:'alto'});
-        totalCredMes+=verbasInden;
-    }
-
-    // 5. RAT/FAP
-    const ratCorreto=rat*0.7;
-    const difRat=rat-ratCorreto;
-    if(difRat>50){
-        creditos.push({tributo:'RAT/FAP',pago:rat,correto:ratCorreto,dif:difRat,mensal:difRat,r60:difRat*60,fund:'Decreto 3.048/99 Art.202-A',status:'medio'});
-        totalCredMes+=difRat;
-    }
-
-    // 6. Crédito Energia
-    if(regime!=='simples'&&energia>500){
-        const credEn=energia*0.0925;
-        creditos.push({tributo:'PIS/COFINS (Energia)',pago:0,correto:0,dif:credEn,mensal:credEn,r60:credEn*60,fund:'Lei 10.637/02 e 10.833/03',status:'medio'});
-        totalCredMes+=credEn;
-    }
-
-    // 7. Crédito Frete
-    if(regime!=='simples'&&frete>500){
-        const credFr=frete*0.0925;
-        creditos.push({tributo:'PIS/COFINS (Frete)',pago:0,correto:0,dif:credFr,mensal:credFr,r60:credFr*60,fund:'Lei 10.637/02 e 10.833/03',status:'medio'});
-        totalCredMes+=credFr;
-    }
-
-    // 8. ICMS-ST Ressarcimento
-    if(icmsSt>500){
-        const credSt=icmsSt*0.08;
-        creditos.push({tributo:'ICMS-ST (Ressarcimento)',pago:icmsSt,correto:icmsSt-credSt,dif:credSt,mensal:credSt,r60:credSt*60,fund:'Art.150 §7º CF/88',status:'medio'});
-        totalCredMes+=credSt;
-    }
-
-    // 9. ISS - Local Incidência
-    if(iss>500){
-        const difIss=iss*0.05;
-        creditos.push({tributo:'ISS (Revisão Alíquota/Local)',pago:iss,correto:iss-difIss,dif:difIss,mensal:difIss,r60:difIss*60,fund:'LC 116/03 Art.3º',status:'baixo'});
-        totalCredMes+=difIss;
-    }
-
-    // 10. Simples Nacional - Fator R
-    if(regime==='simples'&&folha>0){
-        const fatorR=folha/fatMes;
-        if(fatorR>=0.28){
-            const econSimples=fatMes*0.02;
-            creditos.push({tributo:'Simples (Fator R - Migração Anexo)',pago:simples||fatMes*0.10,correto:(simples||fatMes*0.10)-econSimples,dif:econSimples,mensal:econSimples,r60:econSimples*60,fund:'LC 123/2006 Art.18 §5º-J',status:'medio'});
-            totalCredMes+=econSimples;
+    try{
+        const resp = await fetch('https://brasilapi.com.br/api/cnpj/v1/'+raw);
+        if(resp.status===404){
+            throw new Error('CNPJ não encontrado na base pública da Receita Federal (via BrasilAPI). Verifique o número ou tente novamente mais tarde.');
         }
+        if(!resp.ok){
+            throw new Error('A API pública retornou um erro (status '+resp.status+'). Tente novamente em alguns instantes.');
+        }
+        const data = await resp.json();
+        localStorage.setItem(cacheKey, JSON.stringify({ts:Date.now(),data}));
+        registrarLogFonte(raw,'BrasilAPI (brasilapi.com.br/api/cnpj/v1)','CONFIRMADO');
+        renderDadosCadastrais(data, raw, false);
+    }catch(err){
+        document.getElementById('errorMsg').innerHTML = err.message + '<br><small style="opacity:.7;">Você pode prosseguir informando os dados manualmente ou clicar em "Carregar Demo" para testar o fluxo completo.</small>';
+        errorBox.style.display='block';
+        registrarLogFonte(raw,'BrasilAPI (brasilapi.com.br/api/cnpj/v1)','FALHA — '+err.message);
+    }finally{
+        loadingBox.style.display='none';
+        document.getElementById('btnConsultar').disabled=false;
+    }
+}
+
+function registrarLogFonte(cnpj,fonte,status){
+    logFontes.unshift({cnpj,fonte,data:agora(),status});
+    if(logFontes.length>200) logFontes = logFontes.slice(0,200);
+    localStorage.setItem('pam_logfontes', JSON.stringify(logFontes));
+}
+
+/* ================================================================
+   RENDERIZAÇÃO DOS DADOS CADASTRAIS (DADO CONFIRMADO)
+   ================================================================ */
+function renderDadosCadastrais(data, cnpjRaw, fromCache){
+    const razao = data.razao_social || data.nome || 'Não informado';
+    const fantasia = data.nome_fantasia || '-';
+    const situacao = data.descricao_situacao_cadastral || '-';
+    const dataAbertura = data.data_inicio_atividade || '-';
+    const natureza = data.descricao_natureza_juridica || data.natureza_juridica || '-';
+    const porte = data.descricao_porte || data.porte || '-';
+    const capitalSocial = data.capital_social;
+    const uf = data.uf || '-';
+    const municipio = data.municipio || '-';
+    const logradouro = [data.descricao_tipo_de_logradouro,data.logradouro,data.numero].filter(Boolean).join(' ');
+    const bairro = data.bairro || '-';
+    const cep = data.cep || '-';
+    const cnaePrincCod = data.cnae_fiscal || '-';
+    const cnaePrincDesc = data.cnae_fiscal_descricao || '-';
+    const cnaesSec = data.cnaes_secundarios || [];
+    const matrizFilial = data.descricao_identificador_matriz_filial || '-';
+
+    // Regime tributário — SÓ se confirmado pela própria API
+    let regimeHtml = '';
+    let regimeConfirmado = null;
+    if(data.opcao_pelo_mei === true){
+        regimeConfirmado = 'MEI';
+        regimeHtml = `<span class="bg bg-confirmado"><i class="fas fa-check"></i> DADO CONFIRMADO</span> MEI`;
+    } else if(data.opcao_pelo_simples === true){
+        regimeConfirmado = 'Simples Nacional';
+        regimeHtml = `<span class="bg bg-confirmado"><i class="fas fa-check"></i> DADO CONFIRMADO</span> Simples Nacional`
+            + (data.data_opcao_pelo_simples ? ` <small style="color:#999;">(desde ${data.data_opcao_pelo_simples})</small>` : '');
+    } else if(data.opcao_pelo_simples === false){
+        regimeHtml = `<span class="bg bg-indicio"><i class="fas fa-circle-question"></i> INDÍCIO</span> Não optante pelo Simples Nacional — pode ser Lucro Presumido ou Lucro Real (não confirmável automaticamente)`;
+    } else {
+        regimeHtml = `<span class="bg bg-indicio"><i class="fas fa-circle-question"></i> NÃO CONFIRMADO</span> Regime não confirmado automaticamente. Necessário documento fiscal ou informação do cliente.`;
     }
 
-    // TOTAIS
-    const totalCorreto=totalPago-totalCredMes;
-    const econMes=totalCredMes;
-    const econAno=econMes*12;
-    const recup60=totalCredMes*60;
+    const setor = classificarSetor(cnaePrincCod);
+    const monofasico = checarMonofasico(cnaePrincCod);
 
-    // SCORES
-    const scoreTrib=Math.min(99,Math.round(60+Math.random()*35));
-    const scorePrev=Math.min(99,Math.round(55+Math.random()*38));
-    const confianca=(94+Math.random()*5).toFixed(1);
+    let cnaesSecHtml = cnaesSec.length ? cnaesSec.map(c=>`<tr><td>${c.codigo||'-'}</td><td>${c.descricao||'-'}</td></tr>`).join('') : '<tr><td colspan="2" style="color:#999;">Nenhum CNAE secundário informado</td></tr>';
 
-    // RISCO
-    let risco='Baixo',riscoCls='verde';
-    if(totalCredMes/totalPago>0.15){risco='Alto';riscoCls='vermelho';}
-    else if(totalCredMes/totalPago>0.08){risco='Médio';riscoCls='amarelo';}
+    const html = `
+    <div class="disc" style="background:#EAF2F8;border-color:#AED6F1;color:#1B4F72;">
+        <i class="fas fa-database"></i>
+        <div>Dados abaixo obtidos via <b>BrasilAPI</b> ${fromCache?'(cache local — consulta original nos últimos 7 dias)':'em tempo real'} a partir da base pública da Receita Federal. Consultado em: <b>${hoje()}</b>. <button class="btn btn-s btn-sm" style="margin-left:8px;padding:3px 10px;" onclick="forcarAtualizacao('${cnpjRaw}')"><i class="fas fa-rotate"></i> Atualizar Dados</button></div>
+    </div>
 
-    // STATUS
-    let stCls='vermelho',stIcon='fa-exclamation-triangle',stTxt='Créditos tributários significativos identificados';
-    if(totalCredMes<1000){stCls='verde';stIcon='fa-check-circle';stTxt='Situação fiscal regular - poucos créditos';}
-    else if(totalCredMes<5000){stCls='amarelo';stIcon='fa-exclamation-circle';stTxt='Oportunidades moderadas de recuperação';}
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-building"></i> Dados Cadastrais <span class="bg bg-confirmado" style="margin-left:8px;"><i class="fas fa-check"></i> DADO CONFIRMADO</span></div>
+        <div class="fg-grid">
+            <div class="fg"><label>Razão Social</label><input type="text" value="${razao}" readonly></div>
+            <div class="fg"><label>Nome Fantasia</label><input type="text" value="${fantasia}" readonly></div>
+            <div class="fg"><label>CNPJ</label><input type="text" value="${data.cnpj||cnpjRaw}" readonly></div>
+            <div class="fg"><label>Situação Cadastral</label><input type="text" value="${situacao}" readonly></div>
+            <div class="fg"><label>Data de Abertura</label><input type="text" value="${dataAbertura}" readonly></div>
+            <div class="fg"><label>Natureza Jurídica</label><input type="text" value="${natureza}" readonly></div>
+            <div class="fg"><label>Porte</label><input type="text" value="${porte}" readonly></div>
+            <div class="fg"><label>Capital Social</label><input type="text" value="${capitalSocial!=null?fM(capitalSocial):'Não informado'}" readonly></div>
+            <div class="fg"><label>Matriz/Filial</label><input type="text" value="${matrizFilial}" readonly></div>
+            <div class="fg"><label>UF / Município</label><input type="text" value="${uf} / ${municipio}" readonly></div>
+            <div class="fg fw"><label>Endereço</label><input type="text" value="${logradouro} — ${bairro} — CEP ${cep}" readonly></div>
+        </div>
+    </div>
 
-    // ===== EXIBIR RESULTADO =====
-    document.getElementById('resultado').style.display='block';
-    document.getElementById('stBar').className='st-bar '+stCls;
-    document.getElementById('stBar').querySelector('i').className='fas '+stIcon;
-    document.getElementById('stTxt').textContent=stTxt;
-    document.getElementById('stDesc').textContent=`${creditos.length} oportunidades · Recuperação de ${fM(recup60)} em 60 meses`;
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-industry"></i> Atividade Econômica (CNAE) <span class="bg bg-confirmado" style="margin-left:8px;"><i class="fas fa-check"></i> DADO CONFIRMADO</span></div>
+        <div class="fg-grid">
+            <div class="fg"><label>CNAE Principal</label><input type="text" value="${cnaePrincCod} — ${cnaePrincDesc}" readonly></div>
+            <div class="fg"><label>Setor (classificação PAM)</label><input type="text" value="${setor}" readonly></div>
+        </div>
+        <div class="tw" style="margin-top:12px;"><table><thead><tr><th>CNAE Secundário</th><th>Descrição</th></tr></thead><tbody>${cnaesSecHtml}</tbody></table></div>
+        ${monofasico?`<div class="disc" style="margin-top:12px;"><i class="fas fa-triangle-exclamation"></i><div><span class="bg bg-indicio">INDÍCIO / PONTO DE ATENÇÃO</span> O CNAE principal está associado a segmentos com possível tratamento tributário monofásico (combustíveis, bebidas, farmacêuticos, veículos/autopeças, etc.). Confiança: <b>BAIXA/MÉDIA</b>. Requer análise de NCM e XML das notas.</div></div>`:''}
+    </div>
 
-    document.getElementById('rTribPago').textContent=fM(totalPago);
-    document.getElementById('rTribCorr').textContent=fM(totalCorreto);
-    document.getElementById('rCredTotal').textContent=fM(totalCredMes);
-    document.getElementById('rRecup60').textContent=fMk(recup60);
-    document.getElementById('rEconMes').textContent=fM(econMes);
-    document.getElementById('rEconAno').textContent=fMk(econAno);
-    document.getElementById('rRisco').textContent=risco;
-    document.getElementById('rConf').textContent=confianca+'%';
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-file-contract"></i> Regime Tributário</div>
+        <p style="font-size:13px;">${regimeHtml}</p>
+    </div>
 
-    // Scores
-    document.getElementById('scoreTrib').textContent=scoreTrib;
-    document.getElementById('scorePrev').textContent=scorePrev;
-    document.getElementById('scoreRingTrib').className='score-ring '+(scoreTrib>=80?'high':scoreTrib>=50?'med':'low');
-    document.getElementById('scoreRingPrev').className='score-ring '+(scorePrev>=80?'high':scorePrev>=50?'med':'low');
-    document.getElementById('scoreTribTxt').textContent=scoreTrib>=80?'Excelente potencial de recuperação':scoreTrib>=50?'Potencial moderado':'Potencial limitado';
-    document.getElementById('scorePrevTxt').textContent=scorePrev>=80?'Alto potencial previdenciário':scorePrev>=50?'Potencial moderado':'Potencial limitado';
+    <div style="text-align:center;margin:20px 0;">
+        <button class="btn btn-o" style="padding:13px 40px;font-size:14px;" onclick="iniciarQuestionario('${cnpjRaw}')">
+            <i class="fas fa-list-check"></i> Continuar — Questionário Rápido
+        </button>
+    </div>
+    <div id="questionarioArea"></div>
+    `;
 
-    // Tabela Créditos
-    document.getElementById('tblCred').innerHTML=creditos.map(c=>`<tr>
-        <td><strong>${c.tributo}</strong></td>
-        <td>${fM(c.pago)}</td><td>${fM(c.correto)}</td>
-        <td style="color:#e74c3c;font-weight:700;">${fM(c.dif)}</td>
-        <td style="color:#FF6B00;font-weight:700;">${fM(c.mensal)}</td>
-        <td style="color:#27ae60;font-weight:700;">${fM(c.r60)}</td>
-        <td><span class="bg bg-b" style="font-size:9px;">${c.fund}</span></td>
-        <td><span class="bg ${c.status==='alto'?'bg-r':c.status==='medio'?'bg-y':'bg-g'}"><i class="fas fa-circle" style="font-size:5px;"></i> ${c.status}</span></td>
-    </tr>`).join('');
+    document.getElementById('resultadoConsulta').innerHTML = html;
+    document.getElementById('resultadoConsulta').style.display = 'block';
 
-    // Exclusão ICMS PIS/COFINS
-    const icmsBase=icms;
-    document.getElementById('tblIcmsPisCofins').innerHTML=`
-        <tr><td>ICMS Destacado</td><td>${fM(icmsBase)}</td><td>${fM(icmsBase*60)}</td></tr>
-        <tr><td>PIS Recuperável</td><td>${fM(icmsBase*0.0165)}</td><td>${fM(icmsBase*0.0165*60)}</td></tr>
-        <tr><td>COFINS Recuperável</td><td>${fM(icmsBase*0.076)}</td><td>${fM(icmsBase*0.076*60)}</td></tr>
-        <tr style="background:#f0fff0;font-weight:700;"><td>Total Recuperável</td><td>${fM(icmsBase*0.0925)}</td><td style="color:#27ae60;">${fM(icmsBase*0.0925*60)}</td></tr>`;
+    // Guarda estado da empresa atual
+    window.curEmpresa = {
+        cnpj: data.cnpj || cnpjRaw, razao, fantasia, situacao, dataAbertura, natureza, porte,
+        capitalSocial, uf, municipio, cnaePrincCod, cnaePrincDesc, cnaesSec, setor, monofasico,
+        regimeConfirmado, matrizFilial, consultadoEm: agora()
+    };
 
-    // Insumos
-    document.getElementById('tblInsumos').innerHTML=`
-        <tr><td>Energia Elétrica</td><td>${fM(energia)}</td><td>${fM(energia*0.0165)}</td><td>${fM(energia*0.076)}</td><td>${fM(energia*0.0925)}</td><td>${fM(energia*0.0925*60)}</td></tr>
-        <tr><td>Fretes</td><td>${fM(frete)}</td><td>${fM(frete*0.0165)}</td><td>${fM(frete*0.076)}</td><td>${fM(frete*0.0925)}</td><td>${fM(frete*0.0925*60)}</td></tr>
-        <tr><td>Matéria-Prima/Insumos</td><td>${fM(insumos)}</td><td>${fM(insumos*0.0165)}</td><td>${fM(insumos*0.076)}</td><td>${fM(insumos*0.0925)}</td><td>${fM(insumos*0.0925*60)}</td></tr>
-        <tr style="background:#f0fff0;font-weight:700;"><td>Total</td><td>${fM(energia+frete+insumos)}</td><td>${fM((energia+frete+insumos)*0.0165)}</td><td>${fM((energia+frete+insumos)*0.076)}</td><td>${fM((energia+frete+insumos)*0.0925)}</td><td style="color:#27ae60;">${fM((energia+frete+insumos)*0.0925*60)}</td></tr>`;
+    // Salva/atualiza no DB de empresas
+    const idx = empresasDB.findIndex(e=>e.cnpj===window.curEmpresa.cnpj);
+    if(idx>=0) empresasDB[idx]=window.curEmpresa; else empresasDB.push(window.curEmpresa);
+    localStorage.setItem('pam_empresas', JSON.stringify(empresasDB));
+}
 
-    // Memória de cálculo
-    const tributos=[
-        {nome:'PIS',base:fatMes,aliqUs:pis/fatMes*100,aliqCorr:regime==='real'?1.65:0.65,pago:pis,fund:'Lei 10.637/02'},
-        {nome:'COFINS',base:fatMes,aliqUs:cofins/fatMes*100,aliqCorr:regime==='real'?7.6:3.0,pago:cofins,fund:'Lei 10.833/03'},
-        {nome:'ICMS',base:fatMes,aliqUs:icms/fatMes*100,aliqCorr:18,pago:icms,fund:'LC 87/96'},
-        {nome:'ISS',base:fatMes*0.4,aliqUs:iss/(fatMes*0.4)*100,aliqCorr:3,pago:iss,fund:'LC 116/03'},
-        {nome:'IRPJ',base:fatMes,aliqUs:irpj/fatMes*100,aliqCorr:regime==='presumido'?1.2:2.4,pago:irpj,fund:'RIR/2018'},
-        {nome:'CSLL',base:fatMes,aliqUs:csll/fatMes*100,aliqCorr:regime==='presumido'?1.08:1.08,pago:csll,fund:'Lei 7.689/88'},
-        {nome:'INSS Patronal',base:folha||fatMes*0.3,aliqUs:inss/(folha||fatMes*0.3)*100,aliqCorr:20,pago:inss,fund:'Lei 8.212/91'},
-        {nome:'RAT/FAP',base:folha||fatMes*0.3,aliqUs:rat/(folha||fatMes*0.3)*100,aliqCorr:1.4,pago:rat,fund:'Decreto 3.048/99'},
-        {nome:'FGTS',base:folha||fatMes*0.3,aliqUs:fgts/(folha||fatMes*0.3)*100,aliqCorr:8,pago:fgts,fund:'Lei 8.036/90'}
-    ];
-    document.getElementById('tblMem').innerHTML=tributos.map(t=>{
-        const correto=t.base*t.aliqCorr/100;
-        const dif=t.pago-correto;
-        return `<tr><td><strong>${t.nome}</strong></td><td>${fM(t.base)}</td><td>${t.aliqUs.toFixed(2)}%</td><td>${t.aliqCorr.toFixed(2)}%</td><td>${fM(t.pago)}</td><td>${fM(correto)}</td><td style="color:${dif>0?'#e74c3c':'#27ae60'};font-weight:700;">${fM(Math.abs(dif))}</td><td><span class="bg bg-b" style="font-size:9px;">${t.fund}</span></td></tr>`;
-    }).join('');
+function forcarAtualizacao(cnpjRaw){
+    localStorage.removeItem('pam_cache_'+cnpjRaw);
+    consultarCNPJ();
+}
+</script>
+<script>
+/* ================================================================
+   QUESTIONÁRIO RÁPIDO (dados informados pelo cliente/consultor)
+   ================================================================ */
+function iniciarQuestionario(cnpjRaw){
+    const html = `
+    <div class="pn">
+        <div class="pn-t"><i class="fas fa-clipboard-list"></i> Questionário Rápido <span class="bg bg-cliente" style="margin-left:6px;"><i class="fas fa-user"></i> INFORMADO PELO CLIENTE</span></div>
+        <p style="font-size:12px;color:#999;margin-bottom:14px;">Preencha o que o cliente souber informar de imediato. Campos em branco não serão utilizados em cálculos — o sistema nunca inventa valores.</p>
 
-    document.getElementById('mConf').textContent=confianca+'%';
-    document.getElementById('cfBar').style.width=confianca+'%';
+        <div class="tabs">
+            <div class="tab act" onclick="showTab(this,'tabFat')">Faturamento</div>
+            <div class="tab" onclick="showTab(this,'tabTrib')">Tributação</div>
+            <div class="tab" onclick="showTab(this,'tabOp')">Operação</div>
+            <div class="tab" onclick="showTab(this,'tabFin')">Financeiro</div>
+        </div>
 
-    // Riscos
-    const riscosAplicaveis=RISCOS_BASE.filter(r=>{
-        if(regime==='simples'&&r.titulo.includes('PIS/COFINS')&&!r.titulo.includes('Simples'))return false;
-        return true;
-    });
-    document.getElementById('riscosLista').innerHTML=riscosAplicaveis.map(r=>`
-        <div style="padding:12px;background:${r.tipo==='risco'?'rgba(231,76,60,.04)':'rgba(39,174,96,.04)'};border-radius:8px;margin-bottom:8px;border-left:4px solid ${r.tipo==='risco'?'#e74c3c':'#27ae60'};">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:13px;">${r.titulo}</strong>
-                <span class="bg ${r.nivel==='alto'?'bg-r':r.nivel==='medio'?'bg-y':'bg-g'}">${r.nivel}</span>
+        <div class="tab-content act" id="tabFat">
+            <div class="fg-grid">
+                <div class="fg"><label><i class="fas fa-dollar-sign"></i>Faturamento médio mensal</label><input type="text" id="qFatMensal" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+                <div class="fg"><label><i class="fas fa-calendar"></i>Faturamento anual (RBT12)</label><input type="text" id="qFatAnual" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
             </div>
-            <p style="font-size:11px;color:#666;margin-top:4px;">${r.desc}</p>
-        </div>`).join('');
+        </div>
 
-    // Charts
-    renderCharts(creditos,tributos);
+        <div class="tab-content" id="tabTrib">
+            <div class="fg-grid">
+                <div class="fg"><label><i class="fas fa-file-contract"></i>Regime tributário (confirmar com cliente)</label>
+                    <select id="qRegime">
+                        <option value="">Selecione...</option>
+                        <option value="simples">Simples Nacional</option>
+                        <option value="mei">MEI</option>
+                        <option value="presumido">Lucro Presumido</option>
+                        <option value="real">Lucro Real</option>
+                        <option value="nao_sabe">Não sabe / não confirmado</option>
+                    </select>
+                </div>
+                <div class="fg"><label><i class="fas fa-receipt"></i>Média de impostos pagos/mês (DAS ou outros)</label><input type="text" id="qImpostosMes" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+            </div>
+        </div>
 
-    document.getElementById('resultado').scrollIntoView({behavior:'smooth'});
+        <div class="tab-content" id="tabOp">
+            <div class="fg-grid">
+                <div class="fg"><label><i class="fas fa-users"></i>Número de funcionários</label><input type="number" id="qFuncionarios" placeholder="0" min="0"></div>
+                <div class="fg"><label><i class="fas fa-truck-field"></i>Número de fornecedores</label><input type="number" id="qFornecedores" placeholder="0" min="0"></div>
+                <div class="fg"><label><i class="fas fa-code-branch"></i>Quantidade de filiais</label><input type="number" id="qFiliais" placeholder="0" min="0"></div>
+                <div class="fg"><label><i class="fas fa-wallet"></i>Folha de pagamento mensal</label><input type="text" id="qFolha" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+            </div>
+            <div class="fg-grid" style="margin-top:6px;">
+                <div class="chk-row"><input type="checkbox" id="qProdutos"><label for="qProdutos">Vende produtos</label></div>
+                <div class="chk-row"><input type="checkbox" id="qServicos"><label for="qServicos">Presta serviços</label></div>
+                <div class="chk-row"><input type="checkbox" id="qInterestadual"><label for="qInterestadual">Faz operações interestaduais</label></div>
+                <div class="chk-row"><input type="checkbox" id="qImportacao"><label for="qImportacao">Importa</label></div>
+                <div class="chk-row"><input type="checkbox" id="qExportacao"><label for="qExportacao">Exporta</label></div>
+            </div>
+        </div>
 
-    window.curAud={razao,fantasia,cnpj,regime,fat,folha,func,totalPago,totalCorreto,totalCredMes:econMes,econMes,econAno,recup60,scoreTrib,scorePrev,confianca,risco,creditos,tributos,stCls,stTxt,timestamp:new Date().toISOString(),
-        estado:document.getElementById('eEstado').value,municipio:document.getElementById('eMunicipio').value};
+        <div class="tab-content" id="tabFin">
+            <div class="fg-grid">
+                <div class="fg"><label><i class="fas fa-credit-card"></i>Faturamento no cartão (mensal)</label><input type="text" id="qCartao" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+                <div class="fg"><label><i class="fas fa-percent"></i>% de antecipação de recebíveis</label><input type="number" id="qAntecipacao" placeholder="0" min="0" max="100"></div>
+                <div class="fg"><label><i class="fas fa-bolt"></i>Conta de energia (mensal)</label><input type="text" id="qEnergia" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+                <div class="fg"><label><i class="fas fa-house"></i>Aluguel (mensal)</label><input type="text" id="qAluguel" placeholder="R$ 0,00" oninput="mMoney(this)"></div>
+            </div>
+            <div class="fg-grid" style="margin-top:6px;">
+                <div class="chk-row"><input type="checkbox" id="qEmprestimos"><label for="qEmprestimos">Possui empréstimos</label></div>
+                <div class="chk-row"><input type="checkbox" id="qFinanciamentos"><label for="qFinanciamentos">Possui financiamentos</label></div>
+            </div>
+        </div>
+
+        <div style="text-align:center;margin-top:20px;">
+            <button class="btn btn-o" style="padding:13px 40px;font-size:14px;" onclick="executarPreAuditEngine('${cnpjRaw}')">
+                <i class="fas fa-gears"></i> Executar Pré-Análise
+            </button>
+        </div>
+    </div>
+    <div id="engineResultado"></div>
+    `;
+    document.getElementById('questionarioArea').innerHTML = html;
+    document.getElementById('questionarioArea').scrollIntoView({behavior:'smooth'});
 }
 
-// ========== CHARTS ==========
-function renderCharts(cred,trib){
-    Object.values(charts).forEach(c=>{if(c)c.destroy();});
-    charts.r1=new Chart(document.getElementById('chR1'),{type:'bar',data:{labels:trib.map(t=>t.nome),datasets:[{label:'Pago',data:trib.map(t=>t.pago),backgroundColor:'rgba(231,76,60,.7)',borderRadius:4},{label:'Correto',data:trib.map(t=>t.base*t.aliqCorr/100),backgroundColor:'rgba(39,174,96,.7)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{ticks:{callback:v=>fMk(v)}}}}});
-    charts.r2=new Chart(document.getElementById('chR2'),{type:'doughnut',data:{labels:cred.map(c=>c.tributo),datasets:[{data:cred.map(c=>c.mensal),backgroundColor:['#FF6B00','#e74c3c','#3498db','#27ae60','#9b59b6','#f39c12','#1abc9c','#e91e63','#2c3e50','#d35400']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}}}});
+function showTab(el,id){
+    el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+    el.classList.add('act');
+    el.closest('.pn').querySelectorAll('.tab-content').forEach(c=>c.classList.remove('act'));
+    document.getElementById(id).classList.add('act');
 }
 
+/* ================================================================
+   CÁLCULO OFICIAL DO SIMPLES NACIONAL
+   Alíquota efetiva = (RBT12 × alíq. nominal − parcela a deduzir) / RBT12
+   ================================================================ */
+function calcularSimples(rbt12, faturamentoMensal, folhaMensal, setor){
+    if(!rbt12 || rbt12<=0) return null;
+
+    let anexo = 'I';
+    let fatorR = null;
+    const isServico = setor && (setor.includes('Serviços') || setor==='Informação / Tecnologia' || setor==='Saúde' || setor==='Educação' || setor==='Serviços Profissionais / Técnicos' || setor==='Serviços Administrativos');
+
+    if(isServico){
+        if(folhaMensal>0){
+            fatorR = (folhaMensal*12)/rbt12;
+            anexo = fatorR>=0.28 ? 'III' : 'V';
+        } else {
+            anexo = 'V'; // conservador — sem folha informada, assume Fator R desconhecido/baixo
+        }
+    } else {
+        anexo = 'I'; // comércio (indústria usaria Anexo II, não incluso nesta v1 — ver limitações)
+    }
+
+    const tabela = SIMPLES_ANEXOS[anexo];
+    const faixa = tabela.faixas.find(f=>rbt12<=f.ate) || tabela.faixas[tabela.faixas.length-1];
+    const aliqEfetiva = ((rbt12*(faixa.aliq/100)) - faixa.deduz) / rbt12;
+    const dasEstimado = (faturamentoMensal||rbt12/12) * aliqEfetiva;
+
+    return {
+        anexo, nomeAnexo: tabela.nome, fatorR, rbt12,
+        aliqNominal: faixa.aliq, parcelaDeduzir: faixa.deduz,
+        aliqEfetiva: aliqEfetiva*100, dasEstimado,
+        fundamento: FUNDAMENTO_SIMPLES,
+        precisao: (isServico && !folhaMensal) ? 'BAIXA' : 'MÉDIA'
+    };
+}
+
+/* ================================================================
+   CLASSIFICAÇÃO DE FAIXA DE POTENCIAL
+   ================================================================ */
+function classificarFaixa(valor){
+    if(valor==null || isNaN(valor)) return {label:'NÃO ESTIMÁVEL COM OS DADOS ATUAIS', cls:'bg-indicio'};
+    if(valor<=faixasConfig.baixo) return {label:'BAIXO', cls:'bg-baixa'};
+    if(valor<=faixasConfig.medio) return {label:'MÉDIO', cls:'bg-media'};
+    return {label:'ALTO', cls:'bg-alta'};
+}
+
+/* ================================================================
+   PreAuditEngine — motor central de pré-diagnóstico
+   ================================================================ */
+function executarPreAuditEngine(cnpjRaw){
+    const emp = window.curEmpresa;
+    if(!emp){alert('Nenhuma empresa carregada.');return;}
+
+    // Coleta de inputs do questionário
+    const fatMensal = pMoney(document.getElementById('qFatMensal').value);
+    const fatAnual = pMoney(document.getElementById('qFatAnual').value) || (fatMensal*12);
+    const regimeInformado = document.getElementById('qRegime').value;
+    const impostosMes = pMoney(document.getElementById('qImpostosMes').value);
+    const funcionarios = parseInt(document.getElementById('qFuncionarios').value)||0;
+    const fornecedores = parseInt(document.getElementById('qFornecedores').value)||0;
+    const filiais = parseInt(document.getElementById('qFiliais').value)||0;
+    const folha = pMoney(document.getElementById('qFolha').value);
+    const vendeProdutos = document.getElementById('qProdutos').checked;
+    const prestaServicos = document.getElementById('qServicos').checked;
+    const interestadual = document.getElementById('qInterestadual').checked;
+    const importacao = document.getElementById('qImportacao').checked;
+    const exportacao = document.getElementById('qExportacao').checked;
+    const cartao = pMoney(document.getElementById('qCartao').value);
+    const antecipacaoPct = parseFloat(document.getElementById('qAntecipacao').value)||0;
+    const energia = pMoney(document.getElementById('qEnergia').value);
+    const aluguel = pMoney(document.getElementById('qAluguel').value);
+    const emprestimos = document.getElementById('qEmprestimos').checked;
+    const financiamentos = document.getElementById('qFinanciamentos').checked;
+
+    // Regime efetivo: prioriza o CONFIRMADO pela API; senão usa o INFORMADO
+    const regimeEfetivo = emp.regimeConfirmado || (regimeInformado && regimeInformado!=='nao_sabe' ? regimeInformado : null);
+    const regimeFonte = emp.regimeConfirmado ? 'DADO CONFIRMADO (BrasilAPI)' : (regimeEfetivo ? 'INFORMADO PELO CLIENTE' : 'NÃO CONFIRMADO');
+
+    let oportunidades = [];
+    let memoriaCalculo = [];
+    let simplesResult = null;
+
+    /* ---- 1. SIMPLES NACIONAL ---- */
+    if(regimeEfetivo && regimeEfetivo.toLowerCase().includes('simples') && fatAnual>0){
+        simplesResult = calcularSimples(fatAnual, fatMensal, folha, emp.setor);
+        memoriaCalculo.push({
+            item:'DAS Estimado (Simples Nacional)',
+            formula:'(RBT12 × Alíq. Nominal − Parcela a Deduzir) / RBT12 × Faturamento Mensal',
+            dados:`RBT12=${fM(simplesResult.rbt12)} | Anexo ${simplesResult.anexo} | Alíq. Nominal ${simplesResult.aliqNominal}% | Parcela a Deduzir ${fM(simplesResult.parcelaDeduzir)}`,
+            resultado: fM(simplesResult.dasEstimado),
+            fundamento: simplesResult.fundamento,
+            confianca: simplesResult.precisao
+        });
+
+        if(impostosMes>0){
+            const diferenca = impostosMes - simplesResult.dasEstimado;
+            if(diferenca > simplesResult.dasEstimado*0.05){
+                oportunidades.push({
+                    area:'Tributária', titulo:'Possível pagamento a maior no Simples Nacional',
+                    tipo:'ESTIMATIVA', valor: diferenca*12,
+                    confianca: simplesResult.precisao, prioridade: diferenca>simplesResult.dasEstimado*0.15?'ALTA':'MÉDIA',
+                    descricao:`DAS informado (${fM(impostosMes)}/mês) é superior à estimativa calculada (${fM(simplesResult.dasEstimado)}/mês) pelo Anexo ${simplesResult.anexo}.`,
+                    documentos:['PGDAS-D','Extrato de pagamentos DAS','Relação de produtos/serviços','Segregação de receitas']
+                });
+            }
+        }
+    } else if(!regimeEfetivo){
+        memoriaCalculo.push({item:'Regime Tributário', formula:'-', dados:'-', resultado:'Não confirmado automaticamente', fundamento:'-', confianca:'N/A'});
+    }
+
+    /* ---- 2. MONOFÁSICO ---- */
+    if(emp.monofasico && vendeProdutos){
+        oportunidades.push({
+            area:'Tributária', titulo:'Possível operação com tratamento tributário monofásico',
+            tipo:'INDÍCIO', valor:null, confianca:'BAIXA', prioridade:'MÉDIA',
+            descricao:'O CNAE da empresa está associado a segmentos com produtos potencialmente sujeitos à tributação monofásica de PIS/COFINS.',
+            documentos:['XML das notas fiscais','PGDAS-D ou EFD-Contribuições','Relação de produtos com NCM']
+        });
+    }
+
+    /* ---- 3. ICMS ---- */
+    if(vendeProdutos && interestadual){
+        oportunidades.push({
+            area:'Tributária', titulo:'Possível oportunidade de revisão de ICMS (DIFAL/ICMS-ST)',
+            tipo:'INDÍCIO', valor:null, confianca:'BAIXA', prioridade:'MÉDIA',
+            descricao:'Operações interestaduais com produtos podem envolver DIFAL, ICMS-ST ou antecipação — necessário validar apuração.',
+            documentos:['XML das notas fiscais','SPED Fiscal (EFD ICMS/IPI)','Guias de recolhimento estaduais']
+        });
+    }
+
+    /* ---- 4. PIS/COFINS (fora do Simples) ---- */
+    if(regimeEfetivo && !regimeEfetivo.toLowerCase().includes('simples') && !regimeEfetivo.toLowerCase().includes('mei')){
+        oportunidades.push({
+            area:'Tributária', titulo:'Ponto de atenção em PIS/COFINS (regime não cumulativo)',
+            tipo:'PONTO DE ATENÇÃO', valor:null, confianca:'BAIXA', prioridade:'MÉDIA',
+            descricao:'Empresas fora do Simples podem ter créditos de PIS/COFINS não aproveitados sobre insumos, energia e fretes.',
+            documentos:['SPED Contribuições (EFD-Contribuições)','XML de compras e serviços','Memória de cálculo do PIS/COFINS']
+        });
+    }
+
+    /* ---- 5. IRPJ/CSLL (Presumido/Real) ---- */
+    if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
+        const presuncao = prestaServicos && !vendeProdutos ? 0.32 : 0.08;
+        const baseIRPJ = fatMensal*presuncao;
+        const irpjEstimado = baseIRPJ*0.15 + (baseIRPJ>20000?(baseIRPJ-20000)*0.10:0);
+        const csllEstimado = baseIRPJ*0.09;
+        memoriaCalculo.push({item:'IRPJ Estimado', formula:'Base Presumida × 15% + Adicional 10% (acima de R$20k/mês)', dados:`Base: ${fM(baseIRPJ)} (presunção ${(presuncao*100)}%)`, resultado:fM(irpjEstimado), fundamento:'RIR/2018 (Decreto 9.580/2018)', confianca:'MÉDIA'});
+        memoriaCalculo.push({item:'CSLL Estimada', formula:'Base Presumida × 9%', dados:`Base: ${fM(baseIRPJ)}`, resultado:fM(csllEstimado), fundamento:'Lei 7.689/88', confianca:'MÉDIA'});
+    }
+
+    /* ---- 6. RETENÇÕES (serviços) ---- */
+    if(prestaServicos){
+        oportunidades.push({
+            area:'Tributária', titulo:'Ponto de atenção em retenções na prestação de serviços',
+            tipo:'PONTO DE ATENÇÃO', valor:null, confianca:'BAIXA', prioridade:'BAIXA',
+            descricao:'Serviços prestados a determinados tomadores podem estar sujeitos a retenções de IRRF/INSS/PIS/COFINS/CSLL/ISS que precisam ser conferidas.',
+            documentos:['NFS-e emitidas','Contratos de prestação de serviço','EFD-Reinf','DCTFWeb']
+        });
+    }
+
+    /* ---- 7. FINANCEIRO — cartão/antecipação ---- */
+    if(cartao>0 && antecipacaoPct>0){
+        const custoEstimadoAntecipacao = cartao * (antecipacaoPct/100) * 0.03; // taxa média indicativa
+        oportunidades.push({
+            area:'Financeira', titulo:'Possível oportunidade de revisão de taxas de antecipação de cartão',
+            tipo:'ESTIMATIVA', valor: custoEstimadoAntecipacao*12,
+            confianca:'BAIXA', prioridade:'MÉDIA',
+            descricao:`Com ${antecipacaoPct}% do faturamento em cartão antecipado, o custo financeiro pode ser revisado junto às adquirentes.`,
+            documentos:['Extratos de adquirentes (Cielo, Stone, Rede etc.)','Contratos de antecipação']
+        });
+    }
+
+    /* ---- 8. ENERGIA ---- */
+    if(energia>500){
+        oportunidades.push({
+            area:'Operacional', titulo:'Possível oportunidade de revisão de contrato/tarifa de energia',
+            tipo:'PONTO DE ATENÇÃO', valor:null, confianca:'BAIXA', prioridade:'BAIXA',
+            descricao:`Conta de energia de ${fM(energia)}/mês pode justificar revisão de modalidade tarifária ou migração de mercado.`,
+            documentos:['Últimas 12 contas de energia','Contrato com distribuidora']
+        });
+    }
+
+    /* ---- SCORE PAM EFFICIENCY ---- */
+    const inputsScore = {fatAnual, funcionarios, filiais, interestadual, importacao, exportacao, vendeProdutos, prestaServicos, oportunidadesCount: oportunidades.length, camposPreenchidos: [fatMensal,fatAnual,impostosMes,funcionarios,fornecedores,filiais,folha,cartao,energia,aluguel].filter(v=>v>0).length};
+    const score = calcularScorePAM(inputsScore);
+
+    /* ---- POTENCIAL TOTAL ---- */
+    const potencialTributario = oportunidades.filter(o=>o.area==='Tributária' && o.valor).reduce((s,o)=>s+o.valor,0);
+    const potencialFinanceiro = oportunidades.filter(o=>o.area==='Financeira' && o.valor).reduce((s,o)=>s+o.valor,0);
+    const potencialOperacional = oportunidades.filter(o=>o.area==='Operacional' && o.valor).reduce((s,o)=>s+o.valor,0);
+    const potencialTotal = potencialTributario+potencialFinanceiro+potencialOperacional;
+    const temValorCalculavel = oportunidades.some(o=>o.valor);
+
+    const diag = {
+        id: Date.now(), cnpj: emp.cnpj, razao: emp.razao, setor: emp.setor, regimeEfetivo, regimeFonte,
+        score, oportunidades, memoriaCalculo, simplesResult,
+        potencialTributario, potencialFinanceiro, potencialOperacional, potencialTotal, temValorCalculavel,
+        inputs:{fatMensal,fatAnual,impostosMes,funcionarios,fornecedores,filiais,folha,vendeProdutos,prestaServicos,interestadual,importacao,exportacao,cartao,antecipacaoPct,energia,aluguel,emprestimos,financiamentos},
+        timestamp: agora(), convertidaEmAuditoria:false
+    };
+    window.curDiag = diag;
+
+    renderizarResultadoEngine(diag);
+}
+
+/* ================================================================
+   PAM EFFICIENCY SCORE
+   ================================================================ */
+function calcularScorePAM(i){
+    let score = 0;
+    // Completude de dados (0-20)
+    score += Math.min(20, i.camposPreenchidos*2);
+    // Volume (0-20)
+    if(i.fatAnual>0){
+        if(i.fatAnual>=3600000) score+=20;
+        else if(i.fatAnual>=720000) score+=15;
+        else if(i.fatAnual>=180000) score+=10;
+        else score+=5;
+    }
+    // Complexidade operacional (0-20)
+    let complex=0;
+    if(i.filiais>0) complex+=5;
+    if(i.interestadual) complex+=5;
+    if(i.importacao||i.exportacao) complex+=5;
+    if(i.funcionarios>10) complex+=5;
+    score += Math.min(20,complex);
+    // Perfil (0-15)
+    if(i.vendeProdutos && i.prestaServicos) score+=15;
+    else if(i.vendeProdutos || i.prestaServicos) score+=8;
+    // Oportunidades identificadas (0-25)
+    score += Math.min(25, i.oportunidadesCount*6);
+
+    return Math.min(100, Math.round(score));
+}
+
+/* ================================================================
+   RENDERIZAÇÃO DO RESULTADO DO ENGINE
+   ================================================================ */
+function renderizarResultadoEngine(diag){
+    const faixaTotal = classificarFaixa(diag.temValorCalculavel ? diag.potencialTotal : null);
+    const scoreClass = diag.score>=70?'high':diag.score>=40?'med':'low';
+
+    let oportunidadesHtml = diag.oportunidades.length ? diag.oportunidades.map(o=>{
+        const badgeTipo = o.tipo==='ESTIMATIVA'?'bg-estimativa':o.tipo==='INDÍCIO'?'bg-indicio':'bg-indicio';
+        const badgePrior = o.prioridade==='ALTA'?'bg-alerta':o.prioridade==='MÉDIA'?'bg-estimativa':'bg-confirmado';
+        return `<div style="padding:14px;background:#f9f9f9;border-radius:10px;margin-bottom:10px;border-left:4px solid #C9A227;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+                <div><strong style="font-size:13px;">${o.titulo}</strong><br><span class="bg bg-cliente" style="font-size:9px;">${o.area}</span></div>
+                <div style="text-align:right;">
+                    <span class="bg ${badgeTipo}">${o.tipo}</span>
+                    <span class="bg ${badgePrior}" style="margin-left:4px;">PRIORIDADE ${o.prioridade}</span>
+                </div>
+            </div>
+            <p style="font-size:12px;color:#666;margin-top:6px;">${o.descricao}</p>
+            ${o.valor?`<p style="font-size:13px;margin-top:6px;"><strong style="color:#C9A227;">Potencial estimado (12 meses): ${fM(o.valor)}</strong> — Confiança: <b>${o.confianca}</b></p>`:''}
+            <div style="margin-top:8px;"><small style="color:#999;">Documentos para validar:</small><br>${o.documentos.map(d=>`<span class="bg bg-cliente" style="margin:2px 3px 0 0;font-size:9px;"><i class="fas fa-file"></i> ${d}</span>`).join('')}</div>
+        </div>`;
+    }).join('') : '<div class="empty"><i class="fas fa-check-circle"></i><h3>Nenhum ponto de atenção identificado com os dados atuais</h3></div>';
+
+    let memoriaHtml = diag.memoriaCalculo.length ? diag.memoriaCalculo.map(m=>`
+        <div class="met-i"><span>${m.item}</span><span>${m.resultado}</span></div>
+        <div style="font-size:9.5px;color:rgba(255,255,255,.4);padding:0 0 8px;">Fórmula: ${m.formula} | ${m.dados} | Fund.: ${m.fundamento} | Confiança: ${m.confianca}</div>
+    `).join('') : '<p style="font-size:11px;color:rgba(255,255,255,.5);">Sem dados suficientes para memória de cálculo.</p>';
+
+    const html = `
+    <div class="pn" style="margin-top:20px;border:2px solid #C9A227;">
+        <div class="pn-t" style="justify-content:space-between;">
+            <span><i class="fas fa-file-waveform"></i> Pré-Diagnóstico Gerado</span>
+            <button class="btn btn-s btn-sm" onclick="toggleModoReuniao()"><i class="fas fa-presentation-screen"></i> Modo Reunião <span class="reuniao-tag">ATIVO</span></button>
+        </div>
+
+        <div class="disc crit">
+            <i class="fas fa-triangle-exclamation"></i>
+            <div>Os valores apresentados são <b>preliminares e estimados</b>. Não representam créditos tributários definitivamente reconhecidos. A confirmação depende da análise documental completa (auditoria).</div>
+        </div>
+
+        <div class="cg" style="grid-template-columns:repeat(3,1fr);">
+            <div class="cd or"><div class="cd-ic"><i class="fas fa-scale-balanced"></i></div><div class="cd-v">${fM(diag.potencialTributario)}</div><div class="cd-l">Oportunidade Tributária (12m)</div></div>
+            <div class="cd bl"><div class="cd-ic"><i class="fas fa-sack-dollar"></i></div><div class="cd-v">${fM(diag.potencialFinanceiro)}</div><div class="cd-l">Oportunidade Financeira (12m)</div></div>
+            <div class="cd tl"><div class="cd-ic"><i class="fas fa-gears"></i></div><div class="cd-v">${fM(diag.potencialOperacional)}</div><div class="cd-l">Oportunidade Operacional (12m)</div></div>
+        </div>
+
+        <div class="pn" style="background:#f9f9f9;box-shadow:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <div style="font-size:12px;color:#999;">POTENCIAL TOTAL ESTIMADO (12 MESES)</div>
+                    <div style="font-size:28px;font-weight:900;color:#0B3D5C;">${diag.temValorCalculavel?fM(diag.potencialTotal):'NÃO ESTIMÁVEL COM OS DADOS ATUAIS'}</div>
+                </div>
+                <span class="bg ${faixaTotal.cls}" style="font-size:13px;padding:8px 16px;">FAIXA: ${faixaTotal.label}</span>
+            </div>
+        </div>
+
+        <div class="ch-2">
+            <div class="pn" style="text-align:center;box-shadow:none;background:#fafafa;">
+                <div class="pn-t" style="justify-content:center;"><i class="fas fa-star"></i> PAM Efficiency Score</div>
+                <div class="score-ring ${scoreClass}" style="--p:${diag.score}%;"><div class="score-inner">${diag.score}</div></div>
+                <p style="font-size:12px;color:#999;margin-top:6px;">${diag.score>=70?'Alto potencial de revisão':diag.score>=40?'Potencial moderado':'Potencial limitado com dados atuais'}</p>
+            </div>
+            <div class="pn tech-only" style="box-shadow:none;background:#fafafa;">
+                <div class="pn-t"><i class="fas fa-file-contract"></i> Regime Considerado</div>
+                <p style="font-size:13px;"><span class="bg ${diag.regimeFonte.includes('CONFIRMADO')?'bg-confirmado':'bg-cliente'}">${diag.regimeFonte}</span></p>
+                <p style="margin-top:8px;font-size:13px;font-weight:700;">${diag.regimeEfetivo||'Não confirmado'}</p>
+                ${diag.simplesResult?`<p style="margin-top:6px;font-size:12px;color:#666;">Anexo ${diag.simplesResult.anexo} — Alíq. efetiva estimada: ${diag.simplesResult.aliqEfetiva.toFixed(2)}%</p>`:''}
+            </div>
+        </div>
+
+        <div class="pn" style="box-shadow:none;">
+            <div class="pn-t"><i class="fas fa-bullseye"></i> Principais Pontos de Atenção</div>
+            ${oportunidadesHtml}
+        </div>
+
+        <div class="pn tech-only" style="box-shadow:none;">
+            <div class="met">
+                <h4><i class="fas fa-calculator"></i> Memória de Cálculo</h4>
+                ${memoriaHtml}
+                <div class="met-i" style="margin-top:8px;"><span>Data da análise</span><span>${hoje()}</span></div>
+                <div class="met-i"><span>Necessita validação documental</span><span>SIM</span></div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap;">
+            <button class="btn btn-p" onclick="salvarDiagnostico()"><i class="fas fa-save"></i> Salvar Pré-Diagnóstico</button>
+            <button class="btn btn-o" onclick="gerarPDFDiagnostico(window.curDiag)"><i class="fas fa-file-pdf"></i> Gerar Relatório PDF</button>
+            <button class="btn btn-g" onclick="converterParaAuditoria()"><i class="fas fa-arrow-right-arrow-left"></i> Converter para Auditoria Completa</button>
+        </div>
+    </div>
+    `;
+    document.getElementById('engineResultado').innerHTML = html;
+    document.getElementById('engineResultado').scrollIntoView({behavior:'smooth'});
+}
+
+function toggleModoReuniao(){
+    document.body.classList.toggle('modo-reuniao');
+}
+
+function salvarDiagnostico(){
+    if(!window.curDiag){alert('Execute a pré-análise primeiro.');return;}
+    diagnosticos.push(window.curDiag);
+    localStorage.setItem('pam_diagnosticos', JSON.stringify(diagnosticos));
+    alert('✅ Pré-diagnóstico salvo com sucesso!');
+    initDash();
+}
+
+function converterParaAuditoria(){
+    if(!window.curDiag){alert('Execute a pré-análise primeiro.');return;}
+    window.curDiag.convertidaEmAuditoria = true;
+    const idx = diagnosticos.findIndex(d=>d.id===window.curDiag.id);
+    if(idx>=0) diagnosticos[idx]=window.curDiag; else diagnosticos.push(window.curDiag);
+    localStorage.setItem('pam_diagnosticos', JSON.stringify(diagnosticos));
+
+    const docsSet = new Set();
+    window.curDiag.oportunidades.forEach(o=>o.documentos.forEach(d=>docsSet.add(d)));
+    const checklist = {
+        diagId: window.curDiag.id, razao: window.curDiag.razao, cnpj: window.curDiag.cnpj,
+        documentos: Array.from(docsSet), criadoEm: agora()
+    };
+    let checklists = JSON.parse(localStorage.getItem('pam_checklists')||'[]');
+    checklists.push(checklist);
+    localStorage.setItem('pam_checklists', JSON.stringify(checklists));
+
+    alert('✅ Convertido! Checklist de documentos gerado. Veja em "Documentos p/ Auditoria".');
+    go('documentos', document.querySelectorAll('.mi')[5]);
+}
+</script>
+<script>
+/* ================================================================
+   RENDER: DASHBOARD
+   ================================================================ */
 function initDash(){
-    const t=auditorias.length;
-    const tPago=auditorias.reduce((s,a)=>s+a.totalPago,0);
-    const tCorr=auditorias.reduce((s,a)=>s+a.totalCorreto,0);
-    const tCred=auditorias.reduce((s,a)=>s+a.totalCredMes,0);
-    const tRecup=auditorias.reduce((s,a)=>s+a.recup60,0);
+    const totalEmpresas = empresasDB.length;
+    const totalDiag = diagnosticos.length;
+    const totalOportun = diagnosticos.reduce((s,d)=>s+d.oportunidades.length,0);
+    const totalConvertidas = diagnosticos.filter(d=>d.convertidaEmAuditoria).length;
+    const scoreMedio = totalDiag ? Math.round(diagnosticos.reduce((s,d)=>s+d.score,0)/totalDiag) : 0;
 
-    document.getElementById('dEmpresas').textContent=t;
-    document.getElementById('dTribPagos').textContent=fMk(tPago);
-    document.getElementById('dTribCorr').textContent=fMk(tCorr);
-    document.getElementById('dCreditos').textContent=fMk(tCred);
-    document.getElementById('dRecup').textContent=fMk(tRecup);
-    document.getElementById('dEconMes').textContent=t?fMk(tCred/t):'R$ 0';
-    document.getElementById('dEconAno').textContent=t?fMk(tCred*12/t):'R$ 0';
-    document.getElementById('dRisco').textContent=t?(auditorias[auditorias.length-1].risco||'Baixo'):'Baixo';
-    document.getElementById('dScoreTrib').textContent=t?Math.round(auditorias.reduce((s,a)=>s+a.scoreTrib,0)/t):0;
-    document.getElementById('dScorePrev').textContent=t?Math.round(auditorias.reduce((s,a)=>s+a.scorePrev,0)/t):0;
+    document.getElementById('dEmpresas').textContent = totalEmpresas;
+    document.getElementById('dPreDiag').textContent = totalDiag;
+    document.getElementById('dOportun').textContent = totalOportun;
+    document.getElementById('dConvertidas').textContent = totalConvertidas;
+    document.getElementById('dScoreMedio').textContent = scoreMedio;
 
-    const ul=document.getElementById('dashUlt');
-    if(!t){ul.innerHTML='<div class="empty"><i class="fas fa-inbox"></i><h3>Nenhuma auditoria</h3></div>';} else {
-        ul.innerHTML=auditorias.slice(-5).reverse().map(a=>{
-            const dt=new Date(a.timestamp).toLocaleDateString('pt-BR');
-            return `<div class="hi"><div style="display:flex;align-items:center;gap:10px;"><div style="width:38px;height:38px;border-radius:8px;background:rgba(255,107,0,.1);color:#FF6B00;display:flex;align-items:center;justify-content:center;"><i class="fas fa-building"></i></div><div><strong style="font-size:12px;">${a.razao}</strong><br><span style="font-size:10px;color:#999;">${a.regime} · ${dt}</span></div></div><div style="text-align:right;"><strong style="color:#27ae60;font-size:13px;">${fMk(a.recup60)}</strong><br><span class="bg ${a.stCls==='vermelho'?'bg-r':'bg-y'}" style="font-size:9px;">${a.risco||'Médio'}</span></div></div>`;
+    // Faixa predominante
+    if(totalDiag){
+        const faixas = diagnosticos.map(d=>classificarFaixa(d.temValorCalculavel?d.potencialTotal:null).label);
+        const contagem = {};
+        faixas.forEach(f=>contagem[f]=(contagem[f]||0)+1);
+        const predominante = Object.keys(contagem).reduce((a,b)=>contagem[a]>contagem[b]?a:b,'-');
+        document.getElementById('dPotencialFaixa').textContent = predominante;
+    } else {
+        document.getElementById('dPotencialFaixa').textContent = '-';
+    }
+
+    // Confiança média (aproximação textual)
+    if(totalDiag){
+        const confMap = {BAIXA:1,MÉDIA:2,ALTA:3};
+        let soma=0, count=0;
+        diagnosticos.forEach(d=>d.oportunidades.forEach(o=>{soma+=confMap[o.confianca]||2;count++;}));
+        const media = count ? soma/count : 2;
+        document.getElementById('dConfMedia').textContent = media>=2.5?'ALTA':media>=1.5?'MÉDIA':'BAIXA';
+    } else {
+        document.getElementById('dConfMedia').textContent = '-';
+    }
+
+    // Últimas consultas
+    const ul = document.getElementById('dashUlt');
+    if(!totalDiag){
+        ul.innerHTML = '<div class="empty"><i class="fas fa-inbox"></i><h3>Nenhuma consulta realizada</h3><p>Clique em "Nova Consulta" para começar pelo CNPJ</p></div>';
+    } else {
+        ul.innerHTML = diagnosticos.slice(-6).reverse().map(d=>{
+            const dt = new Date(d.timestamp).toLocaleDateString('pt-BR');
+            const faixa = classificarFaixa(d.temValorCalculavel?d.potencialTotal:null);
+            return `<div class="hi" onclick="abrirDiagnostico(${d.id})">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:38px;height:38px;border-radius:8px;background:rgba(201,162,39,.12);color:#C9A227;display:flex;align-items:center;justify-content:center;"><i class="fas fa-building"></i></div>
+                    <div><strong style="font-size:12px;">${d.razao}</strong><br><span style="font-size:10px;color:#999;">${d.regimeEfetivo||'Regime não confirmado'} · ${dt}</span></div>
+                </div>
+                <div style="text-align:right;">
+                    <strong style="color:#0B3D5C;font-size:13px;">${d.temValorCalculavel?fM(d.potencialTotal):'N/D'}</strong><br>
+                    <span class="bg ${faixa.cls}" style="font-size:9px;">${faixa.label}</span>
+                    ${d.convertidaEmAuditoria?'<span class="bg bg-confirmado" style="font-size:9px;margin-left:4px;">CONVERTIDA</span>':''}
+                </div>
+            </div>`;
         }).join('');
     }
+
     renderDashCharts();
 }
 
 function renderDashCharts(){
-    if(charts.d1)charts.d1.destroy();if(charts.d2)charts.d2.destroy();if(charts.d3)charts.d3.destroy();if(charts.d4)charts.d4.destroy();
-    const lbl=['PIS','COFINS','ICMS','ISS','IRPJ','CSLL','INSS'];
-    charts.d1=new Chart(document.getElementById('chD1'),{type:'bar',data:{labels:lbl,datasets:[{label:'Pago',data:[5,23,40,8,15,9,40].map(v=>v*1000),backgroundColor:'rgba(231,76,60,.6)',borderRadius:4},{label:'Correto',data:[4,18,36,7,13,8,34].map(v=>v*1000),backgroundColor:'rgba(39,174,96,.6)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
-    charts.d2=new Chart(document.getElementById('chD2'),{type:'doughnut',data:{labels:['PIS/COFINS','INSS','ICMS','Energia','Frete','Outros'],datasets:[{data:[35,25,15,10,8,7],backgroundColor:['#FF6B00','#e74c3c','#3498db','#f39c12','#27ae60','#9b59b6']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
-    charts.d3=new Chart(document.getElementById('chD3'),{type:'line',data:{labels:['2022','2023','2024','2025','2026'],datasets:[{label:'Tributos Pagos',data:[1800,1900,2000,2100,2200].map(v=>v*1000),borderColor:'#e74c3c',backgroundColor:'rgba(231,76,60,.1)',fill:true,tension:.4},{label:'Corretos',data:[1500,1550,1600,1700,1800].map(v=>v*1000),borderColor:'#27ae60',backgroundColor:'rgba(39,174,96,.1)',fill:true,tension:.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
-    charts.d4=new Chart(document.getElementById('chD4'),{type:'bar',data:{labels:['Mensal','Trimestral','Semestral','Anual','60 Meses'],datasets:[{label:'Economia Projetada',data:[15,45,90,180,900].map(v=>v*1000),backgroundColor:['#FF6B00','#ff8533','#ffa366','#27ae60','#2ecc71'],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+    if(charts.d1) charts.d1.destroy();
+    if(charts.d2) charts.d2.destroy();
+
+    // Oportunidades por área (agregado)
+    let areaTotais = {'Tributária':0,'Financeira':0,'Operacional':0};
+    diagnosticos.forEach(d=>{
+        areaTotais['Tributária'] += d.potencialTributario||0;
+        areaTotais['Financeira'] += d.potencialFinanceiro||0;
+        areaTotais['Operacional'] += d.potencialOperacional||0;
+    });
+    charts.d1 = new Chart(document.getElementById('chD1'), {
+        type:'bar',
+        data:{labels:Object.keys(areaTotais), datasets:[{label:'Potencial Estimado (R$)', data:Object.values(areaTotais), backgroundColor:['#C9A227','#0B3D5C','#1abc9c'], borderRadius:6}]},
+        options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>fMk(v)}}}}
+    });
+
+    // Distribuição por regime
+    let regimeCont = {};
+    diagnosticos.forEach(d=>{
+        const r = d.regimeEfetivo || 'Não confirmado';
+        regimeCont[r] = (regimeCont[r]||0)+1;
+    });
+    const labels = Object.keys(regimeCont).length ? Object.keys(regimeCont) : ['Sem dados'];
+    const valores = Object.keys(regimeCont).length ? Object.values(regimeCont) : [1];
+    charts.d2 = new Chart(document.getElementById('chD2'), {
+        type:'doughnut',
+        data:{labels, datasets:[{data:valores, backgroundColor:['#C9A227','#0B3D5C','#27ae60','#e74c3c','#9b59b6','#7f8c8d']}]},
+        options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom'}}}
+    });
 }
 
-// ========== SALVAR ==========
-function salvar(){
-    if(!window.curAud){alert('Execute a auditoria primeiro!');return;}
-    window.curAud.id=Date.now();
-    auditorias.push(window.curAud);
-    localStorage.setItem('aud_trib',JSON.stringify(auditorias));
-    alert('✅ Auditoria salva com sucesso!');
-    initDash();
+function abrirDiagnostico(id){
+    const d = diagnosticos.find(x=>x.id===id);
+    if(!d) return;
+    window.curDiag = d;
+    go('diagnosticos', document.querySelectorAll('.mi')[3]);
 }
 
-// ========== RENDER PAGES ==========
+/* ================================================================
+   RENDER: EMPRESAS
+   ================================================================ */
 function renderEmpresas(){
-    const el=document.getElementById('listaEmpresas');
-    if(!auditorias.length){el.innerHTML='<div class="empty"><i class="fas fa-building"></i><h3>Nenhuma empresa</h3></div>';return;}
-    el.innerHTML=auditorias.map((a,i)=>`<div class="hi"><div style="display:flex;align-items:center;gap:10px;"><div style="width:38px;height:38px;border-radius:8px;background:rgba(255,107,0,.1);color:#FF6B00;display:flex;align-items:center;justify-content:center;"><i class="fas fa-building"></i></div><div><strong style="font-size:12px;">${a.razao}</strong><br><span style="font-size:10px;color:#999;">${a.cnpj||'CNPJ não informado'} · ${a.regime}</span></div></div><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:12px;color:#27ae60;font-weight:700;">${fMk(a.recup60)}</span><button class="btn btn-sm btn-d" onclick="auditorias.splice(${i},1);localStorage.setItem('aud_trib',JSON.stringify(auditorias));renderEmpresas();initDash();"><i class="fas fa-trash"></i></button></div></div>`).join('');
+    const el = document.getElementById('listaEmpresas');
+    if(!empresasDB.length){
+        el.innerHTML = '<div class="empty"><i class="fas fa-building"></i><h3>Nenhuma empresa consultada</h3><p>Vá em "Consultar CNPJ" para começar</p></div>';
+        return;
+    }
+    el.innerHTML = empresasDB.slice().reverse().map((e,i)=>`
+        <div class="hi">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:38px;height:38px;border-radius:8px;background:rgba(11,61,92,.1);color:#0B3D5C;display:flex;align-items:center;justify-content:center;"><i class="fas fa-building"></i></div>
+                <div><strong style="font-size:12px;">${e.razao}</strong><br><span style="font-size:10px;color:#999;">${e.cnpj} · ${e.setor}</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="bg ${e.regimeConfirmado?'bg-confirmado':'bg-indicio'}" style="font-size:9px;">${e.regimeConfirmado||'Regime não confirmado'}</span>
+                <button class="btn btn-sm btn-s" onclick="document.getElementById('inpCnpj').value='${e.cnpj}';go('nova',document.querySelectorAll('.mi')[1]);"><i class="fas fa-eye"></i></button>
+            </div>
+        </div>
+    `).join('');
 }
-function renderRelat(){
-    const el=document.getElementById('listaRelat');
-    if(!auditorias.length){el.innerHTML='<div class="empty"><i class="fas fa-file-circle-xmark"></i><h3>Nenhum relatório</h3></div>';return;}
-    el.innerHTML=auditorias.map((a,i)=>`<div class="hi" onclick="gerarPDFIdx(${i})"><div style="display:flex;align-items:center;gap:10px;"><div style="width:38px;height:38px;border-radius:8px;background:rgba(231,76,60,.1);color:#e74c3c;display:flex;align-items:center;justify-content:center;"><i class="fas fa-file-pdf"></i></div><div><strong style="font-size:12px;">${a.razao}</strong><br><span style="font-size:10px;color:#999;">${new Date(a.timestamp).toLocaleDateString('pt-BR')}</span></div></div><button class="btn btn-sm btn-p"><i class="fas fa-download"></i> PDF</button></div>`).join('');
+
+/* ================================================================
+   RENDER: PRÉ-DIAGNÓSTICOS
+   ================================================================ */
+function renderDiagnosticos(){
+    const el = document.getElementById('listaDiag');
+    if(!diagnosticos.length){
+        el.innerHTML = '<div class="empty"><i class="fas fa-file-waveform"></i><h3>Nenhum pré-diagnóstico</h3><p>Execute uma análise a partir de um CNPJ</p></div>';
+        return;
+    }
+    el.innerHTML = diagnosticos.slice().reverse().map(d=>{
+        const dt = new Date(d.timestamp).toLocaleDateString('pt-BR');
+        const faixa = classificarFaixa(d.temValorCalculavel?d.potencialTotal:null);
+        return `<div class="hi" style="cursor:default;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:38px;height:38px;border-radius:8px;background:rgba(201,162,39,.12);color:#C9A227;display:flex;align-items:center;justify-content:center;"><i class="fas fa-file-waveform"></i></div>
+                <div><strong style="font-size:12px;">${d.razao}</strong><br><span style="font-size:10px;color:#999;">${dt} · Score ${d.score}/100</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span class="bg ${faixa.cls}" style="font-size:9px;">${faixa.label}</span>
+                <strong style="font-size:13px;color:#0B3D5C;">${d.temValorCalculavel?fM(d.potencialTotal):'N/D'}</strong>
+                <button class="btn btn-sm btn-o" onclick="gerarPDFDiagnostico(diagnosticos.find(x=>x.id===${d.id}))"><i class="fas fa-file-pdf"></i></button>
+                <button class="btn btn-sm btn-d" onclick="excluirDiagnostico(${d.id})"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>`;
+    }).join('');
 }
-function renderCreditos(){
-    const el=document.getElementById('listaCred');
-    if(!auditorias.length){el.innerHTML='<div class="empty"><i class="fas fa-coins"></i><h3>Nenhum crédito</h3></div>';return;}
-    const last=auditorias[auditorias.length-1];
-    el.innerHTML=(last.creditos||[]).map(c=>`<div style="padding:12px;background:#f9f9f9;border-radius:8px;margin-bottom:6px;border-left:4px solid #FF6B00;display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:13px;">${c.tributo}</strong><br><span style="font-size:10px;color:#999;">${c.fund}</span></div><div style="text-align:right;"><strong style="color:#27ae60;font-size:14px;">${fM(c.r60)}</strong><br><span style="font-size:10px;color:#999;">60 meses</span></div></div>`).join('');
+function excluirDiagnostico(id){
+    diagnosticos = diagnosticos.filter(d=>d.id!==id);
+    localStorage.setItem('pam_diagnosticos', JSON.stringify(diagnosticos));
+    renderDiagnosticos(); initDash();
 }
-function renderRiscosPage(){
-    const el=document.getElementById('listaRiscos');
-    el.innerHTML=RISCOS_BASE.map(r=>`<div style="padding:12px;background:${r.tipo==='risco'?'rgba(231,76,60,.03)':'rgba(39,174,96,.03)'};border-radius:8px;margin-bottom:6px;border-left:4px solid ${r.tipo==='risco'?'#e74c3c':'#27ae60'};"><div style="display:flex;justify-content:space-between;"><strong style="font-size:13px;">${r.titulo}</strong><span class="bg ${r.nivel==='alto'?'bg-r':r.nivel==='medio'?'bg-y':'bg-g'}">${r.nivel}</span></div><p style="font-size:11px;color:#666;margin-top:3px;">${r.desc}</p></div>`).join('');
+
+/* ================================================================
+   RENDER: OPORTUNIDADES CONSOLIDADAS
+   ================================================================ */
+function renderOportunidades(){
+    const el = document.getElementById('listaOportun');
+    let todas = [];
+    diagnosticos.forEach(d=>d.oportunidades.forEach(o=>todas.push({...o, empresa:d.razao, cnpj:d.cnpj})));
+    if(!todas.length){
+        el.innerHTML = '<div class="empty"><i class="fas fa-bullseye"></i><h3>Nenhuma oportunidade ainda</h3></div>';
+        return;
+    }
+    todas.sort((a,b)=>{const p={'ALTA':3,'MÉDIA':2,'BAIXA':1};return (p[b.prioridade]||0)-(p[a.prioridade]||0);});
+    el.innerHTML = todas.map(o=>{
+        const badgeTipo = o.tipo==='ESTIMATIVA'?'bg-estimativa':'bg-indicio';
+        const badgePrior = o.prioridade==='ALTA'?'bg-alerta':o.prioridade==='MÉDIA'?'bg-estimativa':'bg-confirmado';
+        return `<div style="padding:14px;background:#f9f9f9;border-radius:10px;margin-bottom:10px;border-left:4px solid #C9A227;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div><strong style="font-size:13px;">${o.titulo}</strong><br><span style="font-size:10px;color:#999;">${o.empresa} · ${o.cnpj}</span></div>
+                <div><span class="bg ${badgeTipo}">${o.tipo}</span> <span class="bg ${badgePrior}">PRIORIDADE ${o.prioridade}</span></div>
+            </div>
+            <p style="font-size:12px;color:#666;margin-top:6px;">${o.descricao}</p>
+            ${o.valor?`<p style="font-size:13px;margin-top:6px;"><strong style="color:#C9A227;">${fM(o.valor)}/ano</strong> — Confiança: ${o.confianca}</p>`:''}
+        </div>`;
+    }).join('');
 }
-function renderRecup(){
-    const el=document.getElementById('listaRecup');
-    if(!auditorias.length){el.innerHTML='<div class="empty"><i class="fas fa-coins"></i><h3>Nenhuma recuperação</h3></div>';return;}
-    el.innerHTML=auditorias.map(a=>`<div class="hi"><div><strong>${a.razao}</strong><br><span style="font-size:10px;color:#999;">${a.regime} · ${new Date(a.timestamp).toLocaleDateString('pt-BR')}</span></div><div style="text-align:right;"><strong style="color:#27ae60;font-size:16px;">${fMk(a.recup60)}</strong><br><span style="font-size:10px;color:#999;">60 meses</span></div></div>`).join('');
+
+/* ================================================================
+   RENDER: DOCUMENTOS P/ AUDITORIA
+   ================================================================ */
+function renderDocumentosPage(){
+    const el = document.getElementById('listaDocs');
+    let checklists = JSON.parse(localStorage.getItem('pam_checklists')||'[]');
+    if(!checklists.length){
+        el.innerHTML = '<div class="empty"><i class="fas fa-list-check"></i><h3>Nenhum checklist gerado</h3><p>Clique em "Converter para Auditoria Completa" dentro de um pré-diagnóstico</p></div>';
+        return;
+    }
+    el.innerHTML = checklists.slice().reverse().map(c=>`
+        <div class="pn" style="box-shadow:none;border:1px solid #eee;margin-bottom:12px;">
+            <div class="pn-t"><i class="fas fa-building"></i> ${c.razao} <span style="font-size:11px;color:#999;font-weight:400;margin-left:8px;">${c.cnpj}</span></div>
+            ${c.documentos.map(d=>`<div class="chk-doc"><input type="checkbox"><span>${d}</span></div>`).join('')}
+        </div>
+    `).join('');
 }
-function renderPrev(){
-    const el=document.getElementById('listaPrev');
-    if(!auditorias.length){el.innerHTML='<div class="empty"><i class="fas fa-user-shield"></i><h3>Nenhuma auditoria</h3></div>';return;}
-    const last=auditorias[auditorias.length-1];
-    const prevCred=(last.creditos||[]).filter(c=>c.tributo.includes('INSS')||c.tributo.includes('RAT'));
-    el.innerHTML=prevCred.length?prevCred.map(c=>`<div style="padding:12px;background:#f9f9f9;border-radius:8px;margin-bottom:6px;border-left:4px solid #9b59b6;"><div style="display:flex;justify-content:space-between;"><strong>${c.tributo}</strong><strong style="color:#27ae60;">${fM(c.r60)}</strong></div><p style="font-size:10px;color:#999;margin-top:3px;">${c.fund}</p></div>`).join(''):'<div class="empty"><p>Sem créditos previdenciários nesta auditoria</p></div>';
-}
-function renderTributos(){
-    const rows=[
-        ['PIS','Cumulativo','Receita Bruta','0,65%','Lei 9.718/98'],['PIS','Não Cumulativo','Receita - Créditos','1,65%','Lei 10.637/02'],
-        ['COFINS','Cumulativo','Receita Bruta','3,00%','Lei 9.718/98'],['COFINS','Não Cumulativo','Receita - Créditos','7,60%','Lei 10.833/03'],
-        ['ICMS','Todos','Circulação','7% a 25%','LC 87/96'],['ISS','Todos','Serviços','2% a 5%','LC 116/03'],
-        ['IRPJ','Presumido Serv.','32% Receita','15%+10%','RIR/2018'],['IRPJ','Presumido Com.','8% Receita','15%+10%','RIR/2018'],
-        ['CSLL','Presumido Serv.','32% Receita','9%','Lei 7.689/88'],['CSLL','Presumido Com.','12% Receita','9%','Lei 7.689/88'],
-        ['INSS','Patronal','Folha','20%','Lei 8.212/91'],['RAT','Todos','Folha','1% a 3%','Decreto 3.048/99'],
-        ['FGTS','Todos','Remuneração','8%','Lei 8.036/90']
+
+/* ================================================================
+   RENDER: MOTOR DE REGRAS
+   ================================================================ */
+function renderRegras(){
+    let html = '';
+    Object.keys(SIMPLES_ANEXOS).forEach(k=>{
+        const tab = SIMPLES_ANEXOS[k];
+        tab.faixas.forEach((f,i)=>{
+            const rbtDe = i===0?0:tab.faixas[i-1].ate;
+            html += `<tr><td><strong>${tab.nome}</strong></td><td>${fMk(rbtDe)} — ${fMk(f.ate)}</td><td>${f.aliq}%</td><td>${fM(f.deduz)}</td><td style="font-size:10px;">${FUNDAMENTO_SIMPLES}</td><td><span class="bg bg-alta">ALTA</span></td></tr>`;
+        });
+    });
+    document.getElementById('tblRegrasSimples').innerHTML = html;
+
+    const outras = [
+        ['IRPJ','Lucro Presumido','15% + Adicional 10% sobre base presumida acima de R$20k/mês','RIR/2018 (Decreto 9.580/2018)','MÉDIA'],
+        ['CSLL','Lucro Presumido','9% sobre base presumida','Lei 7.689/88','MÉDIA'],
+        ['PIS/COFINS','Não Cumulativo','1,65% / 7,6% com direito a créditos sobre insumos','Leis 10.637/02 e 10.833/03','BAIXA'],
+        ['ICMS','Comércio/Indústria','Alíquota interna varia por UF (7% a 25%)','LC 87/96 + legislação estadual','BAIXA'],
+        ['Exclusão ICMS da base PIS/COFINS','Tese julgada','ICMS não compõe a base de cálculo de PIS/COFINS','RE 574.706/PR (STF - Tema 69)','ALTA']
     ];
-    document.getElementById('tblTrib').innerHTML=rows.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="bg bg-o">${r[3]}</span></td><td><span class="bg bg-b" style="font-size:9px;">${r[4]}</span></td></tr>`).join('');
+    document.getElementById('tblRegrasOutras').innerHTML = outras.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td style="font-size:11px;">${r[2]}</td><td style="font-size:10px;">${r[3]}</td><td><span class="bg ${r[4]==='ALTA'?'bg-alta':r[4]==='MÉDIA'?'bg-media':'bg-baixa'}">${r[4]}</span></td></tr>`).join('');
 }
 
-// ========== PDF ==========
-function gerarPDF(){if(!window.curAud){alert('Execute primeiro!');return;}buildPDF(window.curAud);}
-function gerarPDFIdx(i){buildPDF(auditorias[i]);}
-function buildPDF(a){
-    const d=document.createElement('div');d.style.cssText='padding:30px;background:#fff;font-family:Inter,sans-serif;font-size:11px;color:#333;max-width:800px;';
-    const dt=new Date(a.timestamp).toLocaleDateString('pt-BR');
-    let credH=(a.creditos||[]).map(c=>`<tr><td style="padding:6px;border:1px solid #ddd;">${c.tributo}</td><td style="padding:6px;border:1px solid #ddd;">${fM(c.mensal)}</td><td style="padding:6px;border:1px solid #ddd;">${fM(c.r60)}</td><td style="padding:6px;border:1px solid #ddd;font-size:9px;">${c.fund}</td></tr>`).join('');
-    let memH=(a.tributos||[]).map(t=>{const c=t.base*t.aliqCorr/100;return `<tr><td style="padding:5px;border:1px solid #ddd;">${t.nome}</td><td style="padding:5px;border:1px solid #ddd;">${fM(t.base)}</td><td style="padding:5px;border:1px solid #ddd;">${t.aliqUs.toFixed(2)}%</td><td style="padding:5px;border:1px solid #ddd;">${t.aliqCorr.toFixed(2)}%</td><td style="padding:5px;border:1px solid #ddd;">${fM(t.pago)}</td><td style="padding:5px;border:1px solid #ddd;">${fM(c)}</td><td style="padding:5px;border:1px solid #ddd;">${fM(Math.abs(t.pago-c))}</td></tr>`;}).join('');
-    d.innerHTML=`<div style="text-align:center;border-bottom:3px solid #FF6B00;padding-bottom:18px;margin-bottom:18px;"><h1 style="color:#FF6B00;font-size:26px;margin:0;">🏛️ AUDITA TRIBUTÁRIO360</h1><p style="color:#999;font-size:11px;">Relatório Executivo de Auditoria Tributária</p><p style="font-size:10px;color:#bbb;">${dt}</p></div>
-    <div style="margin-bottom:16px;"><h3 style="color:#FF6B00;border-bottom:1px solid #eee;padding-bottom:4px;">1. DADOS DA EMPRESA</h3><table style="width:100%;font-size:11px;margin-top:6px;"><tr><td style="padding:4px;color:#666;width:180px;">Razão Social:</td><td style="padding:4px;font-weight:700;">${a.razao}</td></tr><tr><td style="padding:4px;color:#666;">CNPJ:</td><td style="padding:4px;">${a.cnpj||'-'}</td></tr><tr><td style="padding:4px;color:#666;">Regime:</td><td style="padding:4px;">${a.regime}</td></tr><tr><td style="padding:4px;color:#666;">Faturamento:</td><td style="padding:4px;">${fM(a.fat)}</td></tr><tr><td style="padding:4px;color:#666;">Funcionários:</td><td style="padding:4px;">${a.func}</td></tr></table></div>
-    <div style="margin-bottom:16px;"><h3 style="color:#FF6B00;border-bottom:1px solid #eee;padding-bottom:4px;">2. RESULTADO</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;"><div style="background:#f8f8f8;padding:10px;border-radius:6px;text-align:center;"><small style="color:#999;">Tributos Pagos/mês</small><br><strong style="font-size:16px;color:#e74c3c;">${fM(a.totalPago)}</strong></div><div style="background:#f8f8f8;padding:10px;border-radius:6px;text-align:center;"><small style="color:#999;">Tributos Corretos/mês</small><br><strong style="font-size:16px;color:#27ae60;">${fM(a.totalCorreto)}</strong></div><div style="background:#f8f8f8;padding:10px;border-radius:6px;text-align:center;"><small style="color:#999;">Economia Mensal</small><br><strong style="font-size:16px;color:#3498db;">${fM(a.econMes)}</strong></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><div style="background:#e8f5e9;padding:12px;border-radius:6px;text-align:center;border:1px solid #c8e6c9;"><small>Recuperação 60 Meses</small><br><strong style="font-size:20px;color:#27ae60;">${fMk(a.recup60)}</strong></div><div style="background:#fff3e0;padding:12px;border-radius:6px;text-align:center;border:1px solid #ffe0b2;"><small>Economia Anual</small><br><strong style="font-size:20px;color:#FF6B00;">${fMk(a.econAno)}</strong></div></div></div>
-    <div style="margin-bottom:16px;"><h3 style="color:#FF6B00;border-bottom:1px solid #eee;padding-bottom:4px;">3. CRÉDITOS IDENTIFICADOS</h3><table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:10px;"><thead><tr style="background:#FF6B00;color:#fff;"><th style="padding:6px;">Tributo</th><th style="padding:6px;">Crédito Mensal</th><th style="padding:6px;">Recuperação 60m</th><th style="padding:6px;">Fundamentação</th></tr></thead><tbody>${credH}</tbody></table></div>
-    <div style="margin-bottom:16px;"><h3 style="color:#FF6B00;border-bottom:1px solid #eee;padding-bottom:4px;">4. MEMÓRIA DE CÁLCULO</h3><table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:9px;"><thead><tr style="background:#FF6B00;color:#fff;"><th style="padding:5px;">Tributo</th><th style="padding:5px;">Base</th><th style="padding:5px;">Alíq.Usada</th><th style="padding:5px;">Alíq.Correta</th><th style="padding:5px;">Pago</th><th style="padding:5px;">Correto</th><th style="padding:5px;">Diferença</th></tr></thead><tbody>${memH}</tbody></table></div>
-    <div style="background:#f8f9fa;padding:16px;border-radius:8px;border-left:4px solid #FF6B00;margin-bottom:16px;"><h3 style="color:#FF6B00;margin-bottom:6px;">5. CONCLUSÃO TÉCNICA</h3><p style="font-size:11px;line-height:1.6;">A auditoria tributária da empresa <strong>${a.razao}</strong> identificou <strong>${(a.creditos||[]).length} oportunidades</strong> de recuperação fiscal. O potencial total de recuperação dos últimos 60 meses é de <strong>${fMk(a.recup60)}</strong>, com economia mensal projetada de <strong>${fM(a.econMes)}</strong>. Score tributário: <strong>${a.scoreTrib}/100</strong>. Nível de confiança: <strong>${a.confianca}%</strong>.</p><p style="font-size:9px;color:#999;margin-top:6px;">Fonte: RFB + Legislação Vigente + STF/STJ · Metodologia: Reprocessamento + Cruzamento SPED + Jurisprudência</p></div>
-    <div style="text-align:center;margin-top:25px;padding-top:16px;border-top:2px solid #eee;"><p style="font-size:10px;color:#999;">______________________________________</p><p style="font-size:11px;font-weight:700;">AUDITA TRIBUTÁRIO360</p><p style="font-size:9px;color:#999;">Auditoria & Recuperação Fiscal · Economiza360</p><p style="font-size:8px;color:#bbb;margin-top:8px;">Documento gerado eletronicamente · © 2026</p></div>`;
+/* ================================================================
+   RENDER: FONTES & LOG
+   ================================================================ */
+function renderFontes(){
+    const el = document.getElementById('tblLogFontes');
+    if(!logFontes.length){
+        el.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">Nenhuma consulta registrada ainda</td></tr>';
+        return;
+    }
+    el.innerHTML = logFontes.map(l=>{
+        const dt = new Date(l.data).toLocaleString('pt-BR');
+        const statusCls = l.status.includes('CONFIRMADO')?'bg-confirmado':'bg-alerta';
+        return `<tr><td>${l.cnpj}</td><td>${l.fonte}</td><td>${dt}</td><td><span class="bg ${statusCls}">${l.status}</span></td></tr>`;
+    }).join('');
+}
+
+/* ================================================================
+   RENDER: RELATÓRIOS
+   ================================================================ */
+function renderRelatorios(){
+    const el = document.getElementById('listaRelat');
+    if(!diagnosticos.length){
+        el.innerHTML = '<div class="empty"><i class="fas fa-file-circle-xmark"></i><h3>Nenhum relatório</h3><p>Execute e salve um pré-diagnóstico primeiro</p></div>';
+        return;
+    }
+    el.innerHTML = diagnosticos.slice().reverse().map(d=>{
+        const dt = new Date(d.timestamp).toLocaleDateString('pt-BR');
+        return `<div class="hi" onclick="gerarPDFDiagnostico(diagnosticos.find(x=>x.id===${d.id}))">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:38px;height:38px;border-radius:8px;background:rgba(231,76,60,.1);color:#e74c3c;display:flex;align-items:center;justify-content:center;"><i class="fas fa-file-pdf"></i></div>
+                <div><strong style="font-size:12px;">${d.razao}</strong><br><span style="font-size:10px;color:#999;">${dt}</span></div>
+            </div>
+            <button class="btn btn-sm btn-p"><i class="fas fa-download"></i> Gerar PDF</button>
+        </div>`;
+    }).join('');
+}
+
+/* ================================================================
+   GERAÇÃO DE PDF — RELATÓRIO COMERCIAL
+   ================================================================ */
+function gerarPDFDiagnostico(diag){
+    if(!diag){alert('Diagnóstico não encontrado.');return;}
+    const dt = new Date(diag.timestamp).toLocaleDateString('pt-BR');
+    const faixa = classificarFaixa(diag.temValorCalculavel?diag.potencialTotal:null);
+
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:30px;background:#fff;font-family:Inter,sans-serif;font-size:11px;color:#222;max-width:800px;';
+
+    let oportunidadesHtml = diag.oportunidades.map(o=>`
+        <tr>
+            <td style="padding:6px;border:1px solid #ddd;">${o.titulo}</td>
+            <td style="padding:6px;border:1px solid #ddd;">${o.tipo}</td>
+            <td style="padding:6px;border:1px solid #ddd;">${o.valor?fM(o.valor)+'/ano':'Não estimável'}</td>
+            <td style="padding:6px;border:1px solid #ddd;">${o.confianca}</td>
+        </tr>
+    `).join('');
+
+    let docsHtml = '';
+    const docsSet = new Set();
+    diag.oportunidades.forEach(o=>o.documentos.forEach(x=>docsSet.add(x)));
+    docsHtml = Array.from(docsSet).map(x=>`<li>${x}</li>`).join('');
+
+    d.innerHTML = `
+    <div style="text-align:center;border-bottom:3px solid #C9A227;padding-bottom:18px;margin-bottom:18px;">
+        <h1 style="color:#0B3D5C;font-size:24px;margin:0;">PAM | Pinheiro Amorim Macedo</h1>
+        <p style="color:#C9A227;font-weight:700;font-size:14px;margin-top:4px;">Pré-Diagnóstico Empresarial</p>
+        <p style="font-size:10px;color:#999;">${dt}</p>
+    </div>
+
+    <div style="margin-bottom:16px;">
+        <h3 style="color:#0B3D5C;border-bottom:1px solid #eee;padding-bottom:4px;">1. Perfil da Empresa</h3>
+        <table style="width:100%;font-size:11px;margin-top:6px;">
+            <tr><td style="padding:4px;color:#666;width:160px;">Razão Social:</td><td style="padding:4px;font-weight:700;">${diag.razao}</td></tr>
+            <tr><td style="padding:4px;color:#666;">CNPJ:</td><td style="padding:4px;">${diag.cnpj}</td></tr>
+            <tr><td style="padding:4px;color:#666;">Setor:</td><td style="padding:4px;">${diag.setor}</td></tr>
+            <tr><td style="padding:4px;color:#666;">Regime Tributário:</td><td style="padding:4px;">${diag.regimeEfetivo||'Não confirmado'} <span style="font-size:9px;color:#999;">(${diag.regimeFonte})</span></td></tr>
+        </table>
+    </div>
+
+    <div style="margin-bottom:16px;text-align:center;">
+        <h3 style="color:#0B3D5C;">PAM Efficiency Score</h3>
+        <div style="font-size:36px;font-weight:900;color:#C9A227;">${diag.score}/100</div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+        <h3 style="color:#0B3D5C;border-bottom:1px solid #eee;padding-bottom:4px;">2. Oportunidades Identificadas</h3>
+        <table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:10px;">
+            <thead><tr style="background:#0B3D5C;color:#fff;"><th style="padding:6px;">Oportunidade</th><th style="padding:6px;">Classificação</th><th style="padding:6px;">Potencial (ano)</th><th style="padding:6px;">Confiança</th></tr></thead>
+            <tbody>${oportunidadesHtml}</tbody>
+        </table>
+    </div>
+
+    <div style="margin-bottom:16px;">
+        <h3 style="color:#0B3D5C;border-bottom:1px solid #eee;padding-bottom:4px;">3. Impacto Estimado</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+            <div style="background:#f8f8f8;padding:12px;border-radius:6px;text-align:center;">
+                <small style="color:#999;">Potencial Total (12 meses)</small><br>
+                <strong style="font-size:18px;color:#0B3D5C;">${diag.temValorCalculavel?fM(diag.potencialTotal):'Não estimável'}</strong>
+            </div>
+            <div style="background:#f8f8f8;padding:12px;border-radius:6px;text-align:center;">
+                <small style="color:#999;">Faixa de Potencial</small><br>
+                <strong style="font-size:18px;color:#C9A227;">${faixa.label}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+        <h3 style="color:#0B3D5C;border-bottom:1px solid #eee;padding-bottom:4px;">4. Documentos Necessários (Próxima Etapa)</h3>
+        <ul style="font-size:11px;line-height:1.7;padding-left:18px;">${docsHtml}</ul>
+    </div>
+
+    <div style="background:#FFF8E6;padding:14px;border-radius:8px;border-left:4px solid #C9A227;margin-bottom:16px;">
+        <h3 style="color:#7a6420;margin-bottom:6px;font-size:13px;">5. Aviso Importante</h3>
+        <p style="font-size:10.5px;line-height:1.6;color:#7a6420;">
+        Este pré-diagnóstico é uma <b>ferramenta comercial preliminar</b>, baseada em dados públicos cadastrais e em informações fornecidas pelo próprio cliente.
+        Os valores apresentados são <b>estimativas</b> e <b>não constituem</b> reconhecimento de crédito tributário, restituição garantida ou economia assegurada.
+        A confirmação de qualquer valor depende da <b>Auditoria Tributária Completa</b>, mediante análise de documentos fiscais, contábeis e declarações oficiais.
+        </p>
+    </div>
+
+    <div style="text-align:center;margin-top:25px;padding-top:16px;border-top:2px solid #eee;">
+        <p style="font-size:11px;font-weight:700;color:#0B3D5C;">PAM | Pinheiro Amorim Macedo</p>
+        <p style="font-size:9px;color:#999;">Consultoria Tributária · Pré-Diagnóstico Comercial</p>
+        <p style="font-size:8px;color:#bbb;margin-top:8px;">Documento gerado eletronicamente em ${dt} · Uso interno da equipe comercial</p>
+    </div>
+    `;
+
     document.body.appendChild(d);
-    const opt={margin:8,filename:`Auditoria_Tributaria_${a.razao.replace(/\s/g,'_')}_${dt.replace(/\//g,'-')}.pdf`,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
-    if(typeof html2pdf!=='undefined'){html2pdf().set(opt).from(d).save().then(()=>document.body.removeChild(d));}
-    else{const w=window.open('','_blank');w.document.write('<html><head><title>Relatório</title></head><body>'+d.innerHTML+'</body></html>');w.document.close();w.print();document.body.removeChild(d);}
+    const opt = {
+        margin:8,
+        filename:`PreDiagnostico_PAM_${diag.razao.replace(/\s/g,'_')}_${dt.replace(/\//g,'-')}.pdf`,
+        image:{type:'jpeg',quality:0.98},
+        html2canvas:{scale:2},
+        jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+    };
+    if(typeof html2pdf !== 'undefined'){
+        html2pdf().set(opt).from(d).save().then(()=>document.body.removeChild(d));
+    } else {
+        const w = window.open('','_blank');
+        w.document.write('<html><head><title>Relatório</title></head><body>'+d.innerHTML+'</body></html>');
+        w.document.close(); w.print();
+        document.body.removeChild(d);
+    }
 }
 
-function exportar(){
-    const blob=new Blob([JSON.stringify(auditorias,null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='audita_tributario360_dados.json';a.click();URL.revokeObjectURL(url);
+/* ================================================================
+   DADOS DE DEMONSTRAÇÃO (fictícios, claramente identificados)
+   ================================================================ */
+function carregarDemo(){
+    const demoData = {
+        cnpj:'11.222.333/0001-44',
+        razao_social:'COMERCIAL DEMONSTRAÇÃO ABC LTDA',
+        nome_fantasia:'ABC Comércio (DEMO)',
+        descricao_situacao_cadastral:'ATIVA',
+        data_inicio_atividade:'15/03/2015',
+        descricao_natureza_juridica:'Sociedade Empresária Limitada',
+        descricao_porte:'Empresa de Pequeno Porte',
+        capital_social:150000,
+        uf:'BA', municipio:'SALVADOR',
+        descricao_tipo_de_logradouro:'Rua', logradouro:'das Demonstrações', numero:'100',
+        bairro:'Centro', cep:'40000-000',
+        cnae_fiscal:'4711302', cnae_fiscal_descricao:'Comércio varejista de mercadorias em geral',
+        cnaes_secundarios:[{codigo:'4713-0/02',descricao:'Comércio varejista de produtos alimentícios'}],
+        descricao_identificador_matriz_filial:'MATRIZ',
+        opcao_pelo_simples:true, data_opcao_pelo_simples:'01/01/2016', opcao_pelo_mei:false
+    };
+    const raw = '11222333000144';
+    document.getElementById('inpCnpj').value = '11.222.333/0001-44';
+
+    document.getElementById('errorBox').style.display='none';
+    renderDadosCadastrais(demoData, raw, false);
+    registrarLogFonte(raw,'DADOS DE DEMONSTRAÇÃO (fictícios)','DEMONSTRAÇÃO — DADOS FICTÍCIOS');
+
+    // Banner de demo
+    const box = document.getElementById('resultadoConsulta');
+    box.insertAdjacentHTML('afterbegin', '<div class="demo-banner"><i class="fas fa-flask"></i> DEMONSTRAÇÃO — DADOS FICTÍCIOS — Empresa e valores criados apenas para teste do fluxo completo</div>');
+
+    // Pré-preenche questionário automaticamente após pequena espera (simula fluxo)
+    setTimeout(()=>{
+        iniciarQuestionario(raw);
+        setTimeout(()=>{
+            document.getElementById('qFatMensal').value='R$ 250.000,00';
+            document.getElementById('qFatAnual').value='R$ 3.000.000,00';
+            document.getElementById('qRegime').value='simples';
+            document.getElementById('qImpostosMes').value='R$ 32.000,00';
+            document.getElementById('qFuncionarios').value=18;
+            document.getElementById('qFornecedores').value=12;
+            document.getElementById('qFiliais').value=1;
+            document.getElementById('qFolha').value='R$ 45.000,00';
+            document.getElementById('qProdutos').checked=true;
+            document.getElementById('qInterestadual').checked=true;
+            document.getElementById('qCartao').value='R$ 120.000,00';
+            document.getElementById('qAntecipacao').value=40;
+            document.getElementById('qEnergia').value='R$ 6.500,00';
+        }, 200);
+    }, 300);
 }
 
-document.addEventListener('DOMContentLoaded',()=>{initDash();renderTributos();});
+/* ================================================================
+   CONFIGURAÇÕES — FAIXAS
+   ================================================================ */
+function salvarFaixas(){
+    faixasConfig = {
+        baixo: pMoney(document.getElementById('cfgBaixo').value),
+        medio: pMoney(document.getElementById('cfgMedio').value)
+    };
+    localStorage.setItem('pam_faixas', JSON.stringify(faixasConfig));
+    alert('✅ Faixas de potencial atualizadas.');
+}
+
+function exportarDados(){
+    const payload = { empresasDB, diagnosticos, logFontes, faixasConfig,
+        checklists: JSON.parse(localStorage.getItem('pam_checklists')||'[]'),
+        exportadoEm: agora() };
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'pam_prediagnostico_dados.json'; a.click();
+    URL.revokeObjectURL(url);
+}
+
+/* ================================================================
+   INICIALIZAÇÃO
+   ================================================================ */
+document.addEventListener('DOMContentLoaded', ()=>{
+    // Preenche selects de faixa configurada
+    document.getElementById('cfgBaixo').value = fM(faixasConfig.baixo);
+    document.getElementById('cfgMedio').value = fM(faixasConfig.medio);
+    renderRegras();
+});
 </script>
 </body>
 </html>
