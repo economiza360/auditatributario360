@@ -1083,7 +1083,22 @@ if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
                 tipo:'ESTIMATIVA',
                 valor: diferencaIRCS*12,
                 confianca:'MÉDIA',
-                prioridade: diferencaIRCS > totalEstimadoMensal*0.15 ? '
+                prioridade: diferencaIRCS > totalEstimadoMensal*0.15 ? 'ALTA' : 'MÉDIA',
+                descricao:`Impostos informados (${fM(impostosMes)}/mês) são superiores à estimativa de IRPJ+CSLL calculada (${fM(totalEstimadoMensal)}/mês).`,
+                documentos:['DARF IRPJ/CSLL','Balancete/Balanço Patrimonial','LALUR/LACS (se Lucro Real)']
+            });
+        }
+    } else {
+        oportunidades.push({
+            area:'Tributária',
+            titulo:'Potencial de revisão de apuração IRPJ/CSLL',
+            tipo:'ESTIMATIVA',
+            valor: (irpjEstimado+csllEstimado)*0.10,
+            confianca:'MÉDIA',
+            prioridade:'MÉDIA',
+            descricao:`Estimativa de potencial de revisão sobre IRPJ (${fM(irpjEstimado)}/mês) e CSLL (${fM(csllEstimado)}/mês).`,
+            documentos:['DARF IRPJ/CSLL','Balancete/Balanço Patrimonial','LALUR/LACS (se Lucro Real)']
+        });
     }
 }
 
