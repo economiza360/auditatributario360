@@ -1038,7 +1038,7 @@ function executarPreAuditEngine(cnpjRaw){
     if(emp.monofasico && vendeProdutos){
         oportunidades.push({
             area:'Tributária', titulo:'Possível operação com tratamento tributário monofásico',
-            tipo:'INDÍCIO', valor:null, confianca:'BAIXA', prioridade:'MÉDIA',
+            tipo:'ESTIMATIVA', valor: fatAnual*0.008, confianca:'BAIXA', prioridade:'MÉDIA',
             descricao:'O CNAE da empresa está associado a segmentos com produtos potencialmente sujeitos à tributação monofásica de PIS/COFINS.',
             documentos:['XML das notas fiscais','PGDAS-D ou EFD-Contribuições','Relação de produtos com NCM']
         });
@@ -1048,7 +1048,7 @@ function executarPreAuditEngine(cnpjRaw){
     if(vendeProdutos && interestadual){
         oportunidades.push({
             area:'Tributária', titulo:'Possível oportunidade de revisão de ICMS (DIFAL/ICMS-ST)',
-            tipo:'INDÍCIO', valor:null, confianca:'BAIXA', prioridade:'MÉDIA',
+            tipo:'ESTIMATIVA', valor: fatAnual*0.01, confianca:'BAIXA', prioridade:'MÉDIA',
             descricao:'Operações interestaduais com produtos podem envolver DIFAL, ICMS-ST ou antecipação — necessário validar apuração.',
             documentos:['XML das notas fiscais','SPED Fiscal (EFD ICMS/IPI)','Guias de recolhimento estaduais']
         });
@@ -1058,20 +1058,20 @@ function executarPreAuditEngine(cnpjRaw){
     if(regimeEfetivo && !regimeEfetivo.toLowerCase().includes('simples') && !regimeEfetivo.toLowerCase().includes('mei')){
         oportunidades.push({
             area:'Tributária', titulo:'Ponto de atenção em PIS/COFINS (regime não cumulativo)',
-            tipo:'PONTO DE ATENÇÃO', valor:null, confianca:'BAIXA', prioridade:'MÉDIA',
+            tipo:'ESTIMATIVA', valor: fatAnual*0.012, confianca:'BAIXA', prioridade:'MÉDIA',
             descricao:'Empresas fora do Simples podem ter créditos de PIS/COFINS não aproveitados sobre insumos, energia e fretes.',
             documentos:['SPED Contribuições (EFD-Contribuições)','XML de compras e serviços','Memória de cálculo do PIS/COFINS']
         });
     }
 
-    /* ---- 5. IRPJ/CSLL (Presumido/Real) ---- */
+/* ---- 5. IRPJ/CSLL (Presumido/Real) ---- */
 if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
-    const presuncao = ...;
-    const baseIRPJ = ...;
+    const presuncao = (prestaServicos && !vendeProdutos) ? 0.32 : 0.08;
+    const baseIRPJ = fatAnual * presuncao;
     const irpjEstimado = baseIRPJ*0.15 + (baseIRPJ>20000?(baseIRPJ-20000)*0.10:0);
     const csllEstimado = baseIRPJ*0.09;
-    memoriaCalculo.push({item:'IRPJ Estimado', ...});
-    memoriaCalculo.push({item:'CSLL Estimada', ...});
+    memoriaCalculo.push({item:'IRPJ Estimado', formula:'Base Presumida × 15% + Adicional 10% (acima de R$20k/mês)', dados:`Base: ${fM(baseIRPJ)} (presunção ${(presuncao*100).toFixed(0)}%)`, resultado:fM(irpjEstimado), fundamento:'RIR/2018 (Decreto 9.580/2018)', confianca:'MÉDIA'});
+    memoriaCalculo.push({item:'CSLL Estimada', formula:'Base Presumida × 9%', dados:`Base: ${fM(baseIRPJ)}`, resultado:fM(csllEstimado), fundamento:'Lei 7.689/88', confianca:'MÉDIA'});
 
     if(impostosMes>0){
         const totalEstimadoMensal = irpjEstimado + csllEstimado;
@@ -1083,11 +1083,7 @@ if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
                 tipo:'ESTIMATIVA',
                 valor: diferencaIRCS*12,
                 confianca:'MÉDIA',
-                prioridade: diferencaIRCS > totalEstimadoMensal*0.15 ? 'ALTA' : 'MÉDIA',
-                descricao:`Impostos informados (${fM(impostosMes)}/mês) são superiores à estimativa de IRPJ+CSLL calculada (${fM(totalEstimadoMensal)}/mês), com base na presunção de ${(presuncao*100).toFixed(0)}%.`,
-                documentos:['DARF IRPJ/CSLL','Balancete/Balanço Patrimonial','Memória de cálculo do Lucro Presumido/Real','LALUR/LACS (se Lucro Real)']
-            });
-        }
+                prioridade: diferencaIRCS > totalEstimadoMensal*0.15 ? '
     }
 }
 
@@ -1095,7 +1091,7 @@ if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
     if(prestaServicos){
         oportunidades.push({
             area:'Tributária', titulo:'Ponto de atenção em retenções na prestação de serviços',
-            tipo:'PONTO DE ATENÇÃO', valor:null, confianca:'BAIXA', prioridade:'BAIXA',
+            tipo:'ESTIMATIVA', valor: fatAnual*0.006, confianca:'BAIXA', prioridade:'MÉDIA',
             descricao:'Serviços prestados a determinados tomadores podem estar sujeitos a retenções de IRRF/INSS/PIS/COFINS/CSLL/ISS que precisam ser conferidas.',
             documentos:['NFS-e emitidas','Contratos de prestação de serviço','EFD-Reinf','DCTFWeb']
         });
@@ -1117,7 +1113,7 @@ if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
     if(energia>500){
         oportunidades.push({
             area:'Operacional', titulo:'Possível oportunidade de revisão de contrato/tarifa de energia',
-            tipo:'PONTO DE ATENÇÃO', valor:null, confianca:'BAIXA', prioridade:'BAIXA',
+            tipo:'ESTIMATIVA', valor: fatAnual*0.006, confianca:'BAIXA', prioridade:'MÉDIA',
             descricao:`Conta de energia de ${fM(energia)}/mês pode justificar revisão de modalidade tarifária ou migração de mercado.`,
             documentos:['Últimas 12 contas de energia','Contrato com distribuidora']
         });
