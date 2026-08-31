@@ -1065,14 +1065,31 @@ function executarPreAuditEngine(cnpjRaw){
     }
 
     /* ---- 5. IRPJ/CSLL (Presumido/Real) ---- */
-    if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
-        const presuncao = prestaServicos && !vendeProdutos ? 0.32 : 0.08;
-        const baseIRPJ = fatMensal*presuncao;
-        const irpjEstimado = baseIRPJ*0.15 + (baseIRPJ>20000?(baseIRPJ-20000)*0.10:0);
-        const csllEstimado = baseIRPJ*0.09;
-        memoriaCalculo.push({item:'IRPJ Estimado', formula:'Base Presumida × 15% + Adicional 10% (acima de R$20k/mês)', dados:`Base: ${fM(baseIRPJ)} (presunção ${(presuncao*100)}%)`, resultado:fM(irpjEstimado), fundamento:'RIR/2018 (Decreto 9.580/2018)', confianca:'MÉDIA'});
-        memoriaCalculo.push({item:'CSLL Estimada', formula:'Base Presumida × 9%', dados:`Base: ${fM(baseIRPJ)}`, resultado:fM(csllEstimado), fundamento:'Lei 7.689/88', confianca:'MÉDIA'});
+if((regimeEfetivo==='presumido' || regimeEfetivo==='real') && fatMensal>0){
+    const presuncao = ...;
+    const baseIRPJ = ...;
+    const irpjEstimado = baseIRPJ*0.15 + (baseIRPJ>20000?(baseIRPJ-20000)*0.10:0);
+    const csllEstimado = baseIRPJ*0.09;
+    memoriaCalculo.push({item:'IRPJ Estimado', ...});
+    memoriaCalculo.push({item:'CSLL Estimada', ...});
+
+    if(impostosMes>0){
+        const totalEstimadoMensal = irpjEstimado + csllEstimado;
+        const diferencaIRCS = impostosMes - totalEstimadoMensal;
+        if(diferencaIRCS > totalEstimadoMensal*0.05){
+            oportunidades.push({
+                area:'Tributária',
+                titulo:'Possível pagamento a maior de IRPJ/CSLL (Presumido/Real)',
+                tipo:'ESTIMATIVA',
+                valor: diferencaIRCS*12,
+                confianca:'MÉDIA',
+                prioridade: diferencaIRCS > totalEstimadoMensal*0.15 ? 'ALTA' : 'MÉDIA',
+                descricao:`Impostos informados (${fM(impostosMes)}/mês) são superiores à estimativa de IRPJ+CSLL calculada (${fM(totalEstimadoMensal)}/mês), com base na presunção de ${(presuncao*100).toFixed(0)}%.`,
+                documentos:['DARF IRPJ/CSLL','Balancete/Balanço Patrimonial','Memória de cálculo do Lucro Presumido/Real','LALUR/LACS (se Lucro Real)']
+            });
+        }
     }
+}
 
     /* ---- 6. RETENÇÕES (serviços) ---- */
     if(prestaServicos){
